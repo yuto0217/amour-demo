@@ -44,21 +44,21 @@ export const en: Content = {
     more: 'Learn more',
   },
   home: {
-    title: ['A forest inn at the foot', 'of Yatsugatake.'],
-    lead: 'Surrounded by the forests of southern Yatsugatake, 8 minutes on foot from Kai-Oizumi Station. Our homemade bread, prepared and baked every morning, is a breakfast our guests love.',
-    introHeading: 'Feel the seasons in the Yatsugatake forest and wake up to fresh-baked bread',
+    title: ['A forest inn at Yatsugatake.', 'Enjoy our fresh-baked bread.'],
+    lead: 'Surrounded by the forests of southern Yatsugatake, 8 minutes on foot from Kai-Oizumi Station. Our homemade bread, prepared and baked every morning, is popular with our guests.',
+    introHeading: 'Feel the seasons at a forest inn and taste fresh-baked bread in the morning',
     cardsHeading: 'More about Amour',
   },
   about: {
     sections: [
       {
-        title: 'Stay at a pension 1,150 m up at the foot of Yatsugatake',
+        title: 'Stay at a forest pension at the foot of Yatsugatake',
         body: [
           'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains, 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line. There are five rooms: twins, a triple and Japanese-Western rooms. Relax in the living room by the wood stove.',
         ],
       },
       {
-        title: 'Taste bread baked fresh every morning',
+        title: 'Taste homemade bread baked every morning',
         body: [
           'Our breakfast bread is homemade, prepared and baked every morning. Many guests have praised its fresh-baked aroma and taste. Dinner is a Western full course with highland vegetables.',
         ],

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
@@ -45,6 +45,9 @@ const localPhotos = [P.meadow, P.spot1, P.spot2]
 export function HomePage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
   const a = t.about
+  /** トップの言葉・WELCOME の小見出しのうち、いちばん長い行の文字数（スマホで行の途中で改行しない文字の大きさに使う） */
+  const heroTitleChars = Math.max(...t.home.title.map((line) => [...line].length))
+  const welcomeTitleChars = Math.max(...a.sections.map((sec) => [...sec.title].length))
   const locale = languages.find((l) => l.code === lang)!.htmlLang
   const plans = usePlans()
   const { hash } = useLocation()
@@ -70,7 +73,16 @@ export function HomePage({ lang }: { lang: LangCode }) {
         <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-1/2 bg-linear-to-t from-ink/70 to-transparent md:block" />
         <div className="on-dark mx-auto w-full max-w-7xl px-5 pt-20 pb-16 text-ink-foreground md:px-10 md:pb-28">
           <p className="kicker">{heroKicker(t)}</p>
-          <h1 className="mt-4 font-serif text-[min(2.1rem,7vw)] leading-snug font-medium tracking-[0.12em] md:text-6xl md:leading-[1.45]">
+          {/* アムール：日本語のトップの言葉は、スマホでも1行ずつ（2行）で収める（Yuto の指示、2026年12月14日）。
+              いちばん長い行の文字数（--n）と字間（0.12em）から、画面の幅に収まる大きさまで文字を小さくする */}
+          <h1
+            className={`mt-4 font-serif leading-snug font-medium tracking-[0.12em] md:leading-[1.45] ${
+              lang === 'ja'
+                ? 'text-[length:min(2.1rem,calc((100vw-2.75rem)/(var(--n)*1.12)))] whitespace-nowrap md:text-[length:min(3.75rem,calc((100vw-5.5rem)/(var(--n)*1.12)))]'
+                : 'text-[min(2.1rem,7vw)] md:text-6xl'
+            }`}
+            style={{ '--n': heroTitleChars } as CSSProperties}
+          >
             {t.home.title.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -101,7 +113,16 @@ export function HomePage({ lang }: { lang: LangCode }) {
             {a.sections.map((sec, i) => (
               <li key={sec.title}>
                 <MediaRow image={welcomePhotos[i % welcomePhotos.length]} reverse={i % 2 === 1} wideText>
-                  <h3 className="font-serif text-xl leading-relaxed font-medium md:text-2xl">
+                  {/* アムール：日本語の小見出しはスマホでも1行に収める（Yuto の指示、2026年12月14日。三国荘と同じ）。
+                      いちばん長い小見出しの文字数（--n）で、画面の幅に収まる大きさまで文字を小さくする。広い画面は今までどおり */}
+                  <h3
+                    className={`font-serif leading-relaxed font-medium md:text-2xl ${
+                      lang === 'ja'
+                        ? 'text-[length:min(1.25rem,calc((100vw-2.75rem)/var(--n)))] whitespace-nowrap md:whitespace-normal'
+                        : 'text-xl'
+                    }`}
+                    style={{ '--n': welcomeTitleChars } as CSSProperties}
+                  >
                     {/* 読点のあとでだけ改行する */}
                     {sec.title.split(/(?<=、)/).map((phrase) => (
                       <span key={phrase} className="inline-block">
