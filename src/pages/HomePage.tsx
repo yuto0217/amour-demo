@@ -36,7 +36,7 @@ const cards: { page: SitePage; image: string; position?: string }[] = (
 const welcomePhotos = [P.exterior, P.welcome, P.lounge]
 
 /** 土地の魅力（LOCAL）の写真（about.local.items の並び順） */
-const localPhotos = [P.food, P.spot1, P.spot2]
+const localPhotos = [P.meadow, P.spot1, P.spot2]
 
 /**
  * トップページ：大きな写真で宿の雰囲気を伝える（予約はヘッダー・スマホ下部のボタンから）。

@@ -13,6 +13,7 @@ import room2 from './room2.webp'
 import meal1 from './meal1.webp'
 import meal2 from './meal2.webp'
 import food from './food.webp'
+import meadow from './meadow.webp'
 import spot1 from './spot1.webp'
 import spot2 from './spot2.webp'
 
@@ -27,6 +28,7 @@ type PhotoSet = {
   meal1: string
   meal2: string
   food: string
+  meadow: string
   spot1: string
   spot2: string
   bath1?: string
@@ -50,8 +52,10 @@ export const photos: PhotoSet = {
   meal1,
   /** 朝食の焼きたてパン・パン作り体験のカード（ライブラリの 料理/breakfast-omelette-bread） */
   meal2,
-  /** 高原野菜（土地の魅力の1枚目。ライブラリの 料理/vegetables-highland-field） */
+  /** 高原野菜（お料理のページの下。ライブラリの 料理/vegetables-highland-field） */
   food,
+  /** 清里の高原（土地の魅力の1枚目。ライブラリの 景色/meadow-larch-summer） */
+  meadow,
   /** 高原のスキー場（周辺観光・土地の魅力の2枚目。ライブラリの 景色/ski-slope-summer-green） */
   spot1,
   /** 山の星空（周辺観光のページの上・土地の魅力の3枚目。ライブラリの 景色/stars-milkyway-mountains） */

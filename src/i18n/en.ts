@@ -45,8 +45,8 @@ export const en: Content = {
   },
   home: {
     title: ['A forest inn at the foot', 'of Yatsugatake.'],
-    lead: 'About 1,150 m up and an 8-minute walk from Kai-Oizumi Station. A pension with a wood-stove living room and homemade bread for breakfast, prepared from early morning.',
-    introHeading: 'Close to the station, surrounded by nature',
+    lead: 'Surrounded by the forests of southern Yatsugatake, 8 minutes on foot from Kai-Oizumi Station. Our homemade bread, prepared and baked every morning, is a breakfast our guests love.',
+    introHeading: 'Feel the seasons in the Yatsugatake forest and wake up to fresh-baked bread',
     cardsHeading: 'More about Amour',
   },
   about: {
@@ -54,18 +54,17 @@ export const en: Content = {
       {
         title: 'Stay at a pension 1,150 m up at the foot of Yatsugatake',
         body: [
-          'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains, 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line. There are five rooms: twins, a triple and Japanese-Western rooms.',
-          'We have turned the balcony into a covered deck and renovated the toilets and washroom.',
+          'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains, 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line. There are five rooms: twins, a triple and Japanese-Western rooms. Relax in the living room by the wood stove.',
         ],
       },
       {
         title: 'Taste bread baked fresh every morning',
         body: [
-          'We prepare and bake the breakfast bread every morning (so breakfast cannot be served earlier). Dinner is a Western full course with highland vegetables.',
+          'Our breakfast bread is homemade, prepared and baked every morning. Many guests have praised its fresh-baked aroma and taste. Dinner is a Western full course with highland vegetables.',
         ],
       },
       {
-        title: 'Spend the four seasons by a warm fire',
+        title: 'Enjoy the four seasons at the foot of Yatsugatake',
         body: [
           'Fresh green in spring, blue skies and pasture breezes in summer, autumn leaves and insect songs in autumn, and snow, a warm fire and starry skies in winter. At about 1,150 m, even snack bags puff up with the air pressure.',
           'Come to the southern foot of Yatsugatake, where you are sure to find something you forgot in the city.',
@@ -74,11 +73,11 @@ export const en: Content = {
     ],
     local: {
       heading: 'The southern foot of Yatsugatake',
-      lead: 'In the forest about 1,150 m up, close to Kai-Oizumi Station.',
+      lead: 'Walk the Kiyosato highlands, ski in winter and gaze up at a sky full of stars at night: enjoy the nature of southern Yatsugatake all day long.',
       items: [
-        { title: 'Highland vegetables', text: 'Dinner is a homemade Western full course with plenty of highland vegetables.' },
-        { title: 'Ski slopes', text: 'Sun Meadows Kiyosato, the nearest ski area, is about 15 minutes by car.' },
-        { title: 'Starry skies', text: 'Winter is the season of snow, a warm fire and starry skies.' },
+        { title: 'Kiyosato highlands', text: 'Around Kiyosato, the next station on the Koumi Line, are Seisenryo and Moeginomura. Enjoy a highland stroll in the pasture breeze.' },
+        { title: 'Sun Meadows Kiyosato', text: 'The nearest ski area, about 15 minutes by car. Stay packages with lift tickets are available.' },
+        { title: 'Starry skies', text: 'At about 1,150 m, countless stars fill the sky on clear nights. Winter above all is the season of snow, a warm fire and starry skies. After dinner, step outside and look up.' },
       ],
     },
   },
