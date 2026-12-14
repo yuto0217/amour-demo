@@ -7,7 +7,8 @@ import { usePlans } from '../booking/useContent'
 import { SiteFrame } from '../components/SiteFrame'
 import { Heading, Icon, Reveal, KeepWords } from '../components/ui'
 import { contents, languages, pagePath, sitePages, type LangCode, type SitePage } from '../i18n'
-import { storyKinds, type Content } from '../i18n/types'
+import { type Content } from '../i18n/types'
+import { MediaRow } from './parts'
 import { NewsSection } from './NewsPage'
 
 /**
@@ -28,15 +29,18 @@ const cards: { page: SitePage; image: string; position?: string }[] = (
   .filter((card) => sitePages.includes(card.page))
   .slice(0, 6)
 
-/** WELCOME の写真（1枚だけ。宿の物語の横にも止めておく。談話室・外観・オーナーの写真など） */
-const welcomePhoto = P.welcome
+/**
+ * WELCOME の写真（about.sections の並び順に1枚ずつ、3枚）。紹介の中身に合う写真を選ぶ。
+ * 合う写真がなければ写真ライブラリから探し、なければ生成して photos に足す（CLAUDE.md の「WELCOME の作り方」）
+ */
+const welcomePhotos = [P.exterior, P.welcome, P.lounge]
 
 /** 土地の魅力（LOCAL）の写真（about.local.items の並び順） */
 const localPhotos = [P.food, P.spot1, P.spot2]
 
 /**
  * トップページ：大きな写真で宿の雰囲気を伝える（予約はヘッダー・スマホ下部のボタンから）。
- * 下に、お知らせ・WELCOME（宿のコンセプトと宿の物語）・土地の魅力（LOCAL）・各ページへの入口・宿泊プラン（管理画面で更新）
+ * 下に、お知らせ・WELCOME（小見出しつきの3つの紹介と写真3枚）・土地の魅力（LOCAL）・各ページへの入口・宿泊プラン（管理画面で更新）
  */
 export function HomePage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
@@ -44,13 +48,6 @@ export function HomePage({ lang }: { lang: LangCode }) {
   const locale = languages.find((l) => l.code === lang)!.htmlLang
   const plans = usePlans()
   const { hash } = useLocation()
-  // 宿の物語：書いてあるエピソードだけを決まった順に並べ、「これからの思い」は最後に別に出す
-  const episodes = a.story.episodes
-    .filter((ep) => ep.body.some((p) => p.trim()))
-    .sort((x, y) => storyKinds.indexOf(x.kind) - storyKinds.indexOf(y.kind))
-  const stories = episodes.filter((ep) => ep.kind !== 'future')
-  const future = episodes.find((ep) => ep.kind === 'future')
-
   // 以前の「宿について」の URL（/about）から来たときは、WELCOME の場所を見せる
   useEffect(() => {
     if (hash === '#about') document.getElementById('about')?.scrollIntoView()
@@ -69,6 +66,8 @@ export function HomePage({ lang }: { lang: LangCode }) {
           className="slow-zoom absolute inset-0 -z-10 size-full object-cover object-[70%_center]"
         />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/30 to-ink/20 md:bg-linear-to-r md:from-ink/80 md:via-ink/30 md:to-transparent" />
+        {/* 広い画面では説明が写真の右側まで伸びるため、下からも暗くして読めるようにする */}
+        <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-1/2 bg-linear-to-t from-ink/70 to-transparent md:block" />
         <div className="on-dark mx-auto w-full max-w-7xl px-5 pt-20 pb-16 text-ink-foreground md:px-10 md:pb-28">
           <p className="kicker">{heroKicker(t)}</p>
           <h1 className="mt-4 font-serif text-[min(2.1rem,7vw)] leading-snug font-medium tracking-[0.12em] md:text-6xl md:leading-[1.45]">
@@ -78,8 +77,13 @@ export function HomePage({ lang }: { lang: LangCode }) {
               </span>
             ))}
           </h1>
-          <p className="mt-6 max-w-md text-sm leading-loose text-ink-foreground/90 md:text-base">
-            <KeepWords text={t.home.lead} />
+          {/* 広い画面では横いっぱい（文章の枠いっぱい）まで使い、1文の途中では折り返さない（文ごとに inline-block）。スマホは今のまま */}
+          <p className="mt-6 max-w-md text-sm leading-loose text-ink-foreground/90 md:max-w-none md:text-base">
+            {t.home.lead.split(/(?<=[。.])\s*/).map((sentence, i) => (
+              <span key={i} className="md:inline-block">
+                <KeepWords text={sentence} />
+              </span>
+            ))}
           </p>
         </div>
       </section>
@@ -87,79 +91,33 @@ export function HomePage({ lang }: { lang: LangCode }) {
       {/* お知らせ（管理画面で更新。1件もなければ出さない）。宿の紹介より先に見せる */}
       <NewsSection lang={lang} />
 
-      {/* WELCOME：宿のコンセプトと宿の物語を1つの区切りに。写真は1枚だけ（広い画面では画面の左端まで大きく、文章の横に止めておく） */}
+      {/* WELCOME：小見出しつきの3つの紹介を、写真と左右交互に並べる（写真は画面の端まで大きく） */}
       <section id="about" className="scroll-mt-32 overflow-x-clip px-5 pt-20 pb-16 md:pt-28 md:pb-24">
         <div className="mx-auto max-w-6xl">
           <Reveal>
             <Heading kicker="WELCOME" title={t.home.introHeading} />
           </Reveal>
-          {/* 宿の物語がないときは、写真を横幅の 7/12 にして紹介文と上下の中央をそろえる。
-              あるときは横幅の半分で、画面の高さいっぱい近くの写真を物語の横に止めておく */}
-          <div
-            className={`mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:gap-14 ${stories.length === 0 ? 'md:items-center' : ''}`}
-          >
-            <div
-              className={`-mx-5 md:mx-0 ${stories.length > 0 ? 'md:sticky md:top-32 md:col-span-6 md:self-start' : 'md:col-span-7'}`}
-            >
-              <Reveal>
-                <img
-                  src={welcomePhoto}
-                  alt=""
-                  loading="lazy"
-                  className={`aspect-[4/3] w-full object-cover md:bleed-left ${
-                    stories.length > 0 ? 'md:aspect-auto md:h-[min(calc(100svh-10rem),50rem)]' : 'md:aspect-[5/4]'
-                  }`}
-                />
-              </Reveal>
-            </div>
-            <div className={stories.length > 0 ? 'md:col-span-6 md:pt-4' : 'md:col-span-5'}>
-              <Reveal className="space-y-5 text-sm leading-loose text-muted-foreground md:text-base">
-                {a.concept.body.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </Reveal>
-              {/* 宿の物語：年表ではなく、エピソードを短い文章で */}
-              {stories.length > 0 && (
-                <ol className="mt-12 space-y-12 border-t border-border pt-12 md:mt-16 md:space-y-16 md:pt-16">
-                  {stories.map((ep) => (
-                    <li key={ep.title}>
-                      <Reveal>
-                        <p className="kicker flex items-center gap-3">
-                          <span aria-hidden="true" className="h-px w-8 bg-current" />
-                          {ep.label}
-                        </p>
-                        <h3 className="mt-3 font-serif text-xl leading-relaxed font-medium md:text-2xl">{ep.title}</h3>
-                        <div className="mt-4 space-y-4 text-sm leading-loose text-muted-foreground md:text-base">
-                          {ep.body.map((p) => (
-                            <p key={p}>{p}</p>
-                          ))}
-                        </div>
-                      </Reveal>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </div>
-          {/* これからの思い：WELCOME の締めくくり。予約につなげる */}
-          {future && (
-            <Reveal className="mx-auto mt-16 max-w-2xl border-t border-border pt-14 text-center md:mt-24">
-              <p className="kicker">{future.label}</p>
-              <h3 className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">{future.title}</h3>
-              <div className="mt-6 space-y-4 text-sm leading-loose text-muted-foreground md:text-base">
-                {future.body.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-              <Link
-                to={pagePath(lang, 'reserve')}
-                className="mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-8 text-sm font-bold text-accent-foreground transition hover:brightness-110"
-              >
-                {t.ui.reserveCta}
-                <Icon name="arrowRight" className="size-4" />
-              </Link>
-            </Reveal>
-          )}
+          <ol className="mt-12 space-y-16 md:mt-16 md:space-y-24">
+            {a.sections.map((sec, i) => (
+              <li key={sec.title}>
+                <MediaRow image={welcomePhotos[i % welcomePhotos.length]} reverse={i % 2 === 1} wideText>
+                  <h3 className="font-serif text-xl leading-relaxed font-medium md:text-2xl">
+                    {/* 読点のあとでだけ改行する */}
+                    {sec.title.split(/(?<=、)/).map((phrase) => (
+                      <span key={phrase} className="inline-block">
+                        <KeepWords text={phrase} />
+                      </span>
+                    ))}
+                  </h3>
+                  <div className="mt-4 space-y-4 text-sm leading-loose text-muted-foreground md:text-base">
+                    {sec.body.map((p) => (
+                      <p key={p}>{p}</p>
+                    ))}
+                  </div>
+                </MediaRow>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

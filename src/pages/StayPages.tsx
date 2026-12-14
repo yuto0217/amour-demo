@@ -1,5 +1,5 @@
 /**
- * 宿の中身を紹介するページ：客室・温泉・お料理・館内と過ごし方（宿のコンセプトなどはトップの WELCOME）
+ * 宿の中身を紹介するページ：客室・温泉・お料理・館内施設（宿のコンセプトなどはトップの WELCOME）
  * 温泉のない宿は、温泉のページを sitePages に入れず、お風呂は館内のページで案内する
  * 文章は src/i18n/ の各言語のファイル。写真は AI で生成したイメージ（本物が届いたら差し替える）
  */
@@ -206,7 +206,7 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
   )
 }
 
-/* ---------- 館内・過ごし方 ---------- */
+/* ---------- 館内施設（共用の設備） ---------- */
 
 export function FacilitiesPage({ lang }: { lang: LangCode }) {
   const f = contents[lang].facilities
@@ -229,20 +229,6 @@ export function FacilitiesPage({ lang }: { lang: LangCode }) {
                   <p className="mt-3 text-sm leading-relaxed">{item.text}</p>
                 </PhotoCard>
               </Reveal>
-            </li>
-          ))}
-        </ul>
-      </Block>
-      <Block kicker="SEASONS" title={f.activities.heading} tone="tint" wide>
-        <ul className="grid gap-5 md:grid-cols-3 md:gap-6">
-          {f.activities.items.map((item, i) => (
-            <li key={item.name}>
-              {/* 写真は前から2つ（spot1・spot2）。3つ目からは文章だけ */}
-              <PhotoCard image={[P.spot1, P.spot2][i]}>
-                <h3 className="font-serif text-lg">{item.name}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
-                <p className="mt-4 text-xs font-bold text-primary">{item.note}</p>
-              </PhotoCard>
             </li>
           ))}
         </ul>

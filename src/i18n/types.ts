@@ -8,6 +8,7 @@ import type { RoomType } from '../booking/rules'
 /**
  * 宿のサイトに置けるページ（トップと予約ページ以外）。
  * onsen（温泉・お風呂）は、温泉や特色のあるお風呂がある宿だけ sitePages に入れる（文章は Content の onsen）
+ * facilities は館内施設（共用の設備）。「過ごし方」のページは作らない（宿の外の見どころ・イベント・季節の景色は sightseeing に書く）
  */
 export type SitePage =
   | 'rooms'
@@ -37,18 +38,6 @@ export const sitePages: readonly SitePage[] = [
 
 type Item = { label: string; value: string }
 
-/**
- * 宿の物語（トップの WELCOME の中）のエピソードの種類。並び順はこの順で、最後は必ず「これからの思い」。
- * origin：始めたきっかけ（なぜこの場所で、なぜ宿を始めたのか）
- * early：開業当時の苦労（少しだけ。長い苦労話・愚痴にしない）
- * guests：お客様との思い出（何度も来てくださる方の話など）
- * craft：こだわりが生まれた理由（今の魅力とつながる話）
- * land：土地への思い（まわりの自然・季節・地元の人とのつながり）
- * future：これからの思い（どんな時間を過ごしてほしいか。予約の後押しになるよう最後に置く）
- */
-export const storyKinds = ['origin', 'early', 'guests', 'craft', 'land', 'future'] as const
-export type StoryKind = (typeof storyKinds)[number]
-
 export interface Content {
   meta: { title: string; description: string }
   /** 画面の一番上に出す「見本サイトです」の表示 */
@@ -75,18 +64,13 @@ export interface Content {
     /** 各ページへの入口のカードの区切りの見出し（「〇〇をもっと知る」） */
     cardsHeading: string
   }
-  /** トップページの WELCOME（宿のコンセプトと宿の物語を1つの区切りに）と、そのすぐ後の土地の魅力（LOCAL） */
+  /** トップページの WELCOME（小見出しつきの3つの紹介。写真を1枚ずつ添える）と、そのすぐ後の土地の魅力（LOCAL） */
   about: {
-    /** WELCOME の最初の紹介文（開業年などの数字もここに入れる） */
-    concept: { body: string[] }
     /**
-     * 宿の物語（WELCOME の紹介文の下に続ける）。年表ではなく、エピソードを短い文章で並べる。6種類すべてそろわなくてよい
-     * （分かっているものだけ書く。分からないエピソードは作らず、項目ごと書かない）。
-     * エピソードが1つもなければ、WELCOME は紹介文だけになる（HomePage.tsx）
+     * WELCOME の紹介。宿の紹介文・宿の物語を書いたあと、その文章を3つに分けて小見出しを付ける（ふつうは3つ）。
+     * 並べた順に出し、写真は HomePage.tsx の welcomePhotos の順に1枚ずつ（左右交互）
      */
-    story: {
-      episodes: { kind: StoryKind; label: string; title: string; body: string[] }[]
-    }
+    sections: { title: string; body: string[] }[]
     /** 土地の魅力：WELCOME のすぐ後の別の区切り（LOCAL） */
     local: { heading: string; lead: string; items: { title: string; text: string }[] }
   }
@@ -124,11 +108,10 @@ export interface Content {
     menu: { heading: string; note: string; items: string[] }
     allergy: { heading: string; text: string }
   }
+  /** 館内施設（共用の設備） */
   facilities: {
     /** hours が空欄なら時間は表示しない。写真があるのは前から順に（StayPages.tsx） */
     items: { name: string; hours: string; text: string }[]
-    /** 季節の楽しみ（note は季節など） */
-    activities: { heading: string; items: { name: string; text: string; note: string }[] }
   }
   plans: {
     note: string

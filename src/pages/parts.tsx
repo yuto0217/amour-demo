@@ -65,11 +65,14 @@ export function MediaRow({
   image,
   position = 'center',
   reverse = false,
+  wideText = false,
   children,
 }: {
   image: string
   position?: string
   reverse?: boolean
+  /** 広い画面で文章の幅を広くとる（写真 5/12・文章 7/12）。トップの WELCOME で使う */
+  wideText?: boolean
   children: ReactNode
 }) {
   return (
@@ -80,12 +83,12 @@ export function MediaRow({
           src={image}
           alt=""
           loading="lazy"
-          className={`-mx-5 aspect-[4/3] w-[calc(100%+2.5rem)] max-w-none object-cover md:col-span-7 md:aspect-[5/4] ${
+          className={`-mx-5 aspect-[4/3] w-[calc(100%+2.5rem)] max-w-none object-cover ${wideText ? 'md:col-span-5' : 'md:col-span-7'} md:aspect-[5/4] ${
             reverse ? 'md:order-2 md:ml-0 md:bleed-right' : 'md:mr-0 md:bleed-left'
           }`}
           style={{ objectPosition: position }}
         />
-        <div className="md:col-span-5">{children}</div>
+        <div className={wideText ? 'md:col-span-7' : 'md:col-span-5'}>{children}</div>
       </div>
     </Reveal>
   )

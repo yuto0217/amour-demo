@@ -29,6 +29,22 @@
 	],
 	"vars": {
 		"DB_PREFIX": "amour"
+	},
+	/**
+	 * プレビュー（Workers Builds が作る確認用の版）の設定。Wrangler の決まりで必須（ないとビルドが失敗する）。
+	 * 本番と同じ共有の D1 を使い、テーブル名の接頭辞を amour_preview にして本番のデータ（amour_…）に触れない
+	 */
+	"previews": {
+		"vars": {
+			"DB_PREFIX": "amour_preview"
+		},
+		"d1_databases": [
+			{
+				"binding": "DB",
+				"database_name": "yokohamaya-demo-db",
+				"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+			}
+		]
 	}
 	/**
 	 * シークレット（コードに書かない）

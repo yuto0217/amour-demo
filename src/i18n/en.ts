@@ -50,37 +50,28 @@ export const en: Content = {
     cardsHeading: 'More about Amour',
   },
   about: {
-    concept: {
-      body: [
-        'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains. There are five rooms: twins, a triple and Japanese-Western rooms. We serve a Western full-course dinner with highland vegetables, and homemade bread fresh from the oven for breakfast.',
-      ],
-    },
-    story: {
-      episodes: [
-        {
-          kind: 'craft',
-          label: 'Our care',
-          title: 'Bread prepared from early morning',
-          body: [
-            'We prepare and bake the breakfast bread every morning, so breakfast cannot be served earlier. We have also turned the balcony into a covered deck and renovated the toilets and washroom.',
-          ],
-        },
-        {
-          kind: 'land',
-          label: 'This land',
-          title: 'Four seasons at the foot of Yatsugatake',
-          body: [
-            'Fresh green in spring, blue skies and pasture breezes in summer, autumn leaves and insect songs in autumn, and snow, a warm fire and starry skies in winter. At about 1,150 m, even snack bags puff up with the air pressure.',
-          ],
-        },
-        {
-          kind: 'future',
-          label: 'Looking ahead',
-          title: 'Find what you left behind',
-          body: ['Come to the southern foot of Yatsugatake, where you are sure to find something you forgot in the city.'],
-        },
-      ],
-    },
+    sections: [
+      {
+        title: 'Stay at a pension 1,150 m up at the foot of Yatsugatake',
+        body: [
+          'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains, 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line. There are five rooms: twins, a triple and Japanese-Western rooms.',
+          'We have turned the balcony into a covered deck and renovated the toilets and washroom.',
+        ],
+      },
+      {
+        title: 'Taste bread baked fresh every morning',
+        body: [
+          'We prepare and bake the breakfast bread every morning (so breakfast cannot be served earlier). Dinner is a Western full course with highland vegetables.',
+        ],
+      },
+      {
+        title: 'Spend the four seasons by a warm fire',
+        body: [
+          'Fresh green in spring, blue skies and pasture breezes in summer, autumn leaves and insect songs in autumn, and snow, a warm fire and starry skies in winter. At about 1,150 m, even snack bags puff up with the air pressure.',
+          'Come to the southern foot of Yatsugatake, where you are sure to find something you forgot in the city.',
+        ],
+      },
+    ],
     local: {
       heading: 'The southern foot of Yatsugatake',
       lead: 'In the forest about 1,150 m up, close to Kai-Oizumi Station.',
@@ -162,15 +153,8 @@ export const en: Content = {
       { name: 'Bread making', hours: 'From about 9:00', text: 'We prepare the dough. Shape it as you like and take the bread home when it comes out of the oven around 10:00. For 2 people or more; may not be available on busy days.' },
       { name: 'Private baths (2)', hours: '15:00–23:00, 6:30–10:00', text: 'Lockable baths you can use privately with your family. They are not hot springs.' },
       { name: 'Covered deck', hours: '', text: 'We turned the balcony into a covered deck.' },
+      { name: 'Training camps and groups', hours: '', text: 'Tennis circles and clubs are welcome. Please ask about group discounts or booking the whole inn for about 8 adults or more.' },
     ],
-    activities: {
-      heading: 'Enjoying the foot of Yatsugatake',
-      items: [
-        { name: 'Skiing', text: 'Stay packages with lift tickets are available.', note: 'Winter' },
-        { name: 'Panorama-no-Yu', text: 'An open-air hot spring 9 minutes away on foot. Bath tickets are sold at the inn.', note: 'Adults ¥750' },
-        { name: 'Training camps', text: 'Tennis circles and clubs are welcome. Please ask about group discounts or booking the whole inn for about 8 adults or more.', note: '' },
-      ],
-    },
   },
   plans: {
     note: 'Prices are per adult per night, including tax and service charge. Prices differ on nights before holidays, for small groups and over the New Year.',
@@ -191,8 +175,8 @@ export const en: Content = {
   },
   sightseeing: {
     spots: [
-      { name: 'Kai-Oizumi Onsen Panorama-no-Yu', distance: '9 min on foot', text: 'A day-use hot spring with an open-air bath.' },
-      { name: 'Sun Meadows Kiyosato', distance: 'About 15 min by car', text: 'The nearest ski area.' },
+      { name: 'Kai-Oizumi Onsen Panorama-no-Yu', distance: '9 min on foot', text: 'A day-use hot spring with an open-air bath. Bath tickets (adults ¥750) are sold at the inn.' },
+      { name: 'Sun Meadows Kiyosato', distance: 'About 15 min by car', text: 'The nearest ski area. Stay packages with lift tickets are available.' },
       { name: 'Moeginomura and Seisenryo', distance: '', text: 'For a stroll around Kiyosato.' },
       { name: 'Suntory Hakushu Distillery', distance: '', text: 'A whisky distillery.' },
       { name: 'Fruit picking', distance: '', text: 'Cherries (June), blueberries (late June–July), grapes (August–October), apples (October–November).' },

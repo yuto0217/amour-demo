@@ -38,7 +38,7 @@ export const photos: PhotoSet = {
   hero,
   /** 外観・玄関（アクセス・ご利用案内・お知らせのページの上。ライブラリの 外観/entrance-log-garden） */
   exterior,
-  /** トップの WELCOME の写真（パンの朝食。ライブラリの 料理/breakfast-omelette-bread） */
+  /** トップの WELCOME の2枚目の写真（パンの朝食。ライブラリの 料理/breakfast-omelette-bread） */
   welcome,
   /** 薪ストーブのリビングの代わり（暖炉と本のある部屋。ライブラリの 館内/lounge-fireplace-books） */
   lounge,
