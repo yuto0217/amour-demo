@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage'
 import { NewsPage } from './pages/NewsPage'
 import { CuisinePage, FacilitiesPage, OnsenPage, RoomsPage } from './pages/StayPages'
 import { ReservePage } from './ReservePage'
+import { trackVisits } from './visits'
 import './index.css'
 
 // 管理画面はお客様には不要なので、開いたときだけ読み込む
@@ -57,6 +58,9 @@ const router = createBrowserRouter([
   },
   { path: '*', element: <HomePage lang="ja" /> },
 ])
+
+// 見本サイトが開かれたかを記録する（営業用。src/visits.ts）
+trackVisits(router)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

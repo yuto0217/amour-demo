@@ -25,6 +25,19 @@
 			"binding": "DB",
 			"database_name": "yokohamaya-demo-db",
 			"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+		},
+		{
+			// 見本サイトが開かれたかの記録（worker/visits.ts）。全見本で共有の D1 の site_visits テーブル。本番サイトにするときは外す
+			"binding": "VISITS_DB",
+			"database_name": "yokohamaya-demo-db",
+			"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+		}
+	],
+	// 見本サイトが開かれたら Yuto に知らせるメール（worker/visits.ts）。本番サイトにするときは外す
+	"send_email": [
+		{
+			"name": "SEND_EMAIL",
+			"destination_address": "takayu2236@outlook.jp"
 		}
 	],
 	"vars": {
@@ -43,6 +56,18 @@
 				"binding": "DB",
 				"database_name": "yokohamaya-demo-db",
 				"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+			},
+			{
+				// 見本サイトが開かれたかの記録（worker/visits.ts）。プレビューでは記録しないが、wrangler の決まりで書く
+				"binding": "VISITS_DB",
+				"database_name": "yokohamaya-demo-db",
+				"database_id": "8b4dd7c2-fcfa-4c9b-aebb-ce09ddf217e9"
+			}
+		],
+		"send_email": [
+			{
+				"name": "SEND_EMAIL",
+				"destination_address": "takayu2236@outlook.jp"
 			}
 		]
 	}
