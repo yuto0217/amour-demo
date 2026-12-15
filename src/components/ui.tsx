@@ -48,12 +48,7 @@ export function Heading({
     <div className={`${center ? 'text-center' : ''} ${tone === 'dark' ? 'on-dark' : ''}`}>
       <p className="kicker">{kicker}</p>
       <Tag className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">
-        {/* 読点のあとでだけ改行する（言葉の途中で折り返さない） */}
-        {title.split(/(?<=、)/).map((phrase) => (
-          <span key={phrase} className="inline-block">
-            {phrase}
-          </span>
-        ))}
+        <Phrases text={title} />
       </Tag>
       <span aria-hidden="true" className={`heading-rule mt-5 block h-px w-12 bg-current ${center ? 'mx-auto' : ''}`} />
       {lead && (
@@ -156,5 +151,47 @@ export function KeepWords({ text }: { text: string }) {
         ),
       )}
     </>
+  )
+}
+
+/**
+ * 日本語の文を文節のまとまりで折り返す（文節の途中で改行しない）。
+ * Intl.Segmenter で単語に分け、ひらがなで始まる語は前の語につなげ、読点・句点の後と、漢字・カタカナ・かぎかっこで始まる語の前だけで改行できるようにする。
+ * 英語など空白のある文や、Intl.Segmenter のないブラウザは KeepWords のまま。
+ */
+export function Phrases({ text }: { text: string }) {
+  // 日本語を含まない文（英語）と、Intl.Segmenter のないブラウザは KeepWords のまま
+  if (!/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(text) || typeof Intl === 'undefined' || !('Segmenter' in Intl)) return <KeepWords text={text} />
+  const chunks: string[] = []
+  for (const { segment } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
+    const prev = chunks[chunks.length - 1]
+    const last = prev?.slice(-1) ?? ''
+    const first = segment.charAt(0)
+    const startsWord = /[\p{Script=Han}\p{Script=Katakana}「『（]/u.test(first)
+    const sameScript =
+      (/\p{Script=Han}/u.test(last) && /\p{Script=Han}/u.test(first)) ||
+      (/[\p{Script=Katakana}ー]/u.test(last) && /[\p{Script=Katakana}ー]/u.test(first))
+    // 「バス・トイレ」「猫・小動物」のような短い語の並びは、中黒の後で切らない
+    const shortAfterDot = last === '・' && segment.length <= 4
+    // 「8,800円」「約15分」のように、数字の後の単位では切らない
+    const afterNumber = /[0-9０-９]/.test(last)
+    // 「ファミリー風呂」「ロフト付き」のように、カタカナの後の短い漢字の語では切らない
+    const shortHanAfterKana = /[\p{Script=Katakana}ー]/u.test(last) && /\p{Script=Han}/u.test(first) && segment.length <= 2
+    // 「お子さま連れ」「楽しみ方」「盛り付け」「お召し上がり」のように、かなの後に続く語の一部（連れ・方・付け・上がり など）では切らない
+    const suffixAfterKana = /[\p{Script=Hiragana}\p{Script=Katakana}ー]/u.test(last) && /^(連れ|付|向け|込|方|様|上|合|直|続|変わ|着|継)/u.test(segment)
+    const canBreak =
+      prev !== undefined && (/[、。」』）]/.test(last) ? !/^[、。」』）]/.test(segment) : startsWord && !sameScript && !shortAfterDot && !afterNumber && !shortHanAfterKana && !suffixAfterKana && !/[「『（おご]/.test(last))
+    if (prev === undefined || canBreak) chunks.push(segment)
+    else chunks[chunks.length - 1] = prev + segment
+  }
+  return (
+    <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+      {chunks.map((c, i) => (
+        <span key={i}>
+          {i > 0 && <wbr />}
+          {c}
+        </span>
+      ))}
+    </span>
   )
 }

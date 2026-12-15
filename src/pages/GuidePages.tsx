@@ -1,47 +1,21 @@
 /**
- * 泊まる前に知りたいことのページ：宿泊プラン・アクセス・周辺観光・ご利用案内（よくある質問）
- * 宿泊プランと料金は宿の方が管理画面で変える（API から読む）。それ以外の文章は src/i18n/ の各言語のファイル
+ * 泊まる前に知りたいことのページ：宿泊プラン・周辺を楽しむ・ご予約の前に・交通・よくある質問と、宿の物語・日々の便り
+ * （里山十帖の各ページの構成を参考にした。マ・メゾンC案、2026年12月15日）
+ * 宿泊プランと料金・お知らせは宿の方が管理画面で変える（API から読む）。それ以外の文章は src/i18n/ の各言語のファイル
  */
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { roomTypes } from '../booking/rules'
 import { usePlans } from '../booking/useContent'
-import { PageHeader, SiteFrame } from '../components/SiteFrame'
-import { Icon, Reveal, KeepWords } from '../components/ui'
+import { Address, HeadC, IndexC, JournalList, KeyTable, MapBlock, PageTitle, SiteFrame } from '../components/SiteFrame'
+import { Icon, Phrases, Reveal } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
-import { Block, InfoList, PhotoCard } from './parts'
 
-function GuidePage({
-  lang,
-  page,
-  kicker,
-  image,
-  position,
-  children,
-}: {
-  lang: LangCode
-  page: SitePage
-  kicker: string
-  image: string
-  position?: string
-  children: ReactNode
-}) {
+function frameTitle(lang: LangCode, page: SitePage) {
   const t = contents[lang]
-  return (
-    <SiteFrame lang={lang} page={page} title={`${t.pages[page].title}｜${t.innName}`} description={t.pages[page].lead}>
-      <PageHeader
-        image={image}
-        kicker={kicker}
-        title={t.pages[page].title}
-        lead={t.pages[page].lead}
-        position={position}
-      />
-      {children}
-    </SiteFrame>
-  )
+  return { title: `${t.pages[page].title}｜${t.innName}`, description: t.pages[page].lead || t.meta.description }
 }
 
 /* ---------- 宿泊プラン ---------- */
@@ -53,191 +27,310 @@ export function PlansPage({ lang }: { lang: LangCode }) {
   const roomName = (type: string) => t.rooms.items.find((r) => r.type === type)?.name ?? type
 
   return (
-    <GuidePage lang={lang} page="plans" kicker="PLANS" image={P.hero}>
-      <Block>
-        {(plans.error || plans.data?.length === 0) && (
-          <p className="text-center text-sm text-muted-foreground">{t.plans.empty}</p>
-        )}
-        <ul className="space-y-5">
+    <SiteFrame lang={lang} page="plans" {...frameTitle(lang, 'plans')}>
+      <PageTitle lang={lang} page="plans" />
+      <div className="mx-auto max-w-5xl px-5 pb-20 md:pb-28">
+        {(plans.error || plans.data?.length === 0) && <p className="text-sm text-muted-foreground">{t.plans.empty}</p>}
+        <ul className="divide-y border-y">
           {plans.data?.map((plan) => {
             const rule = roomTypes[plan.room]
             return (
-              <li key={plan.id}>
-                <Reveal>
-                  <article className="grid gap-5 rounded-sm border-l-4 border-primary bg-card p-6 shadow-md md:grid-cols-[1fr_auto] md:items-center md:p-8">
-                    <div>
-                      <h2 className="font-serif text-xl md:text-2xl">{pick(plan.name, lang)}</h2>
-                      {pick(plan.desc, lang) && (
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
-                          {pick(plan.desc, lang)}
-                        </p>
-                      )}
-                      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                        <span>{roomName(plan.room)}</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Icon name="users" className="size-3.5" />
-                          {rule.minGuests}〜{rule.maxGuests}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="flex flex-col gap-3 md:items-end">
-                      <p className="font-serif text-3xl text-primary">
-                        <span className="mr-2 align-middle font-sans text-xs text-muted-foreground">
-                          {t.plans.perPerson}
-                        </span>
-                        {formatYen(plan.price, locale)}
-                      </p>
-                      <Link
-                        to={`${pagePath(lang, 'reserve')}?plan=${encodeURIComponent(plan.id)}`}
-                        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-accent-foreground transition hover:brightness-110"
-                      >
-                        <Icon name="calendar" className="size-4" />
-                        {t.plans.book}
-                      </Link>
-                    </div>
-                  </article>
-                </Reveal>
+              <li key={plan.id} className="grid gap-5 py-8 md:grid-cols-[1fr_16rem] md:items-center md:gap-10">
+                <div>
+                  <h2 className="font-serif text-xl font-medium md:text-2xl">
+                    <Phrases text={pick(plan.name, lang)} />
+                  </h2>
+                  {pick(plan.desc, lang) && (
+                    <p className="mt-3 text-sm leading-loose text-muted-foreground">
+                      <Phrases text={pick(plan.desc, lang)} />
+                    </p>
+                  )}
+                  <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+                    <span>{roomName(plan.room)}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="users" className="size-3.5" />
+                      {rule.minGuests}〜{rule.maxGuests}
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <p className="font-serif text-2xl text-primary">
+                    <span className="mr-2 align-middle font-sans text-xs text-muted-foreground">{t.plans.perPerson}</span>
+                    {formatYen(plan.price, locale)}
+                  </p>
+                  <Link
+                    to={`${pagePath(lang, 'reserve')}?plan=${encodeURIComponent(plan.id)}`}
+                    className="mt-4 flex h-12 items-center justify-center gap-2 bg-accent px-6 text-sm font-bold text-accent-foreground transition hover:brightness-110"
+                  >
+                    <Icon name="calendar" className="size-4" />
+                    {t.plans.book}
+                  </Link>
+                </div>
               </li>
             )
           })}
         </ul>
-        <p className="mt-6 text-center text-xs text-muted-foreground">※ {t.plans.note}</p>
-      </Block>
-    </GuidePage>
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">※ {t.plans.note}</p>
+      </div>
+    </SiteFrame>
   )
 }
 
-/* ---------- アクセス ---------- */
-
-export function AccessPage({ lang }: { lang: LangCode }) {
-  const a = contents[lang].access
-  return (
-    <GuidePage lang={lang} page="access" kicker="ACCESS" image={P.exterior}>
-      <Block>
-        <div className="grid gap-10 md:grid-cols-2 md:gap-14">
-          <Reveal>
-            <p className="flex items-start gap-2 text-sm leading-relaxed md:text-base">
-              <Icon name="mapPin" className="mt-0.5 size-5 shrink-0 text-primary" />
-              {a.address}
-            </p>
-            <MapEmbed label={a.map} query={a.mapQuery} />
-          </Reveal>
-          <Reveal>
-            <InfoList items={a.routes} labelWidth="6rem" />
-          </Reveal>
-        </div>
-      </Block>
-      <Block tone="tint">
-        <div className="grid gap-5 md:grid-cols-2">
-          {[a.parking, a.shuttle].map((item) => (
-            <Reveal key={item.heading} className="h-full">
-              <article className="h-full rounded-sm border-t-2 border-primary bg-card p-6 shadow-md">
-                <h2 className="font-serif text-xl">{item.heading}</h2>
-                <p className="mt-3 text-sm leading-relaxed md:text-base">{item.text}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </Block>
-    </GuidePage>
-  )
-}
-
-/** Google マップの埋め込み（API キーの要らない形。住所で検索する） */
-function MapEmbed({ label, query }: { label: string; query: string }) {
-  return (
-    <iframe
-      title={label}
-      src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`}
-      loading="lazy"
-      referrerPolicy="no-referrer-when-downgrade"
-      className="mt-6 aspect-[16/9] w-full rounded-sm border"
-    />
-  )
-}
-
-/* ---------- 周辺観光 ---------- */
+/* ---------- 周辺を楽しむ（「さて、どこに出かけますか？」→ 縦に並ぶ見どころ → 近くの見どころ） ---------- */
 
 export function SightseeingPage({ lang }: { lang: LangCode }) {
-  const s = contents[lang].sightseeing
+  const t = contents[lang]
+  const s = t.sightseeing
+  const ja = lang === 'ja'
+  // 写真は前から2つ（spot1・spot2）。3つ目からは文章だけ
+  const photos = [P.spot1, P.spot2]
   return (
-    <GuidePage lang={lang} page="sightseeing" kicker="SIGHTSEEING" image={P.spot2}>
-      <Block wide>
-        <ul className="grid gap-5 sm:grid-cols-2 md:gap-6">
-          {s.spots.map((spot, i) => (
-            <li key={spot.name}>
-              <Reveal className="h-full">
-                {/* 写真は前から2つ（spot1・spot2）。3つ目からは文章だけ */}
-                <PhotoCard image={[P.spot1, P.spot2][i]}>
+    <SiteFrame lang={lang} page="sightseeing" {...frameTitle(lang, 'sightseeing')}>
+      <PageTitle lang={lang} page="sightseeing" image={P.spot2}>
+        <h2 className="mt-10 font-serif text-lg">{ja ? 'さて、どこに出かけますか？' : 'Where will you go?'}</h2>
+        <IndexC
+          items={[
+            { id: 'spots', label: ja ? '見どころ' : 'Places', count: s.spots.length },
+            ...(s.course.steps.length ? [{ id: 'course', label: s.course.heading, count: s.course.steps.length }] : []),
+          ]}
+        />
+      </PageTitle>
+      <div className="mx-auto max-w-5xl space-y-20 px-5 pb-20 md:pb-28">
+        <section>
+          <HeadC id="spots" title={ja ? '見どころ' : 'Places to visit'} />
+          <ul className="mt-8 divide-y border-y">
+            {s.spots.map((spot, i) => (
+              <li
+                key={spot.name}
+                className={`grid gap-4 py-6 ${photos[i] ? 'grid-cols-[6.5rem_1fr] md:grid-cols-[12rem_1fr] md:gap-8' : ''}`}
+              >
+                {photos[i] && <img src={photos[i]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />}
+                <div>
+                  <h3 className="font-serif text-base font-medium md:text-lg">
+                    <Phrases text={spot.name} />
+                  </h3>
                   {/* 距離が分からないとき（空欄）は出さない */}
-                  {spot.distance && (
-                    <p className="mb-2 inline-flex items-center gap-1 text-xs font-bold text-primary">
-                      <Icon name="mapPin" className="size-3.5" />
-                      {spot.distance}
+                  {spot.distance && <p className="mt-1 text-xs text-primary">{spot.distance}</p>}
+                  {spot.text && (
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      <Phrases text={spot.text} />
                     </p>
                   )}
-                  <h2 className="font-serif text-xl">{spot.name}</h2>
-                  {spot.text && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{spot.text}</p>}
-                </PhotoCard>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </Block>
-      <Block kicker="MODEL COURSE" title={s.course.heading} lead={s.course.lead} tone="tint" narrow>
-        <ol className="relative space-y-8 border-l border-primary/40 pl-6">
-          {s.course.steps.map((step) => (
-            <li key={step.time} className="relative">
-              <span aria-hidden="true" className="absolute top-1.5 -left-[29px] size-2.5 rounded-full bg-primary" />
-              <p className="text-xs font-bold text-primary">{step.time}</p>
-              <p className="mt-1 font-serif text-lg"><KeepWords text={step.title} /></p>
-              {step.text && <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>}
-            </li>
-          ))}
-        </ol>
-      </Block>
-    </GuidePage>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {s.course.steps.length > 0 && (
+          <section>
+            <HeadC id="course" title={s.course.heading} />
+            {s.course.lead && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                <Phrases text={s.course.lead} />
+              </p>
+            )}
+            <div className="mt-6">
+              <KeyTable rows={s.course.steps.map((step) => ({ label: step.title, value: step.time }))} labelWidth="18rem" />
+            </div>
+          </section>
+        )}
+      </div>
+    </SiteFrame>
   )
 }
 
-/* ---------- ご利用案内・よくある質問 ---------- */
+/* ---------- ご予約の前に（知っておいていただきたいこと → ご利用案内 → キャンセル規定） ---------- */
 
 export function GuidePageView({ lang }: { lang: LangCode }) {
-  const g = contents[lang].guide
+  const t = contents[lang]
+  const g = t.guide
+  const ja = lang === 'ja'
+  const sections = [
+    ...(g.before.length ? [{ id: 'before', label: ja ? '知っておいていただきたいこと' : 'Good to know' }] : []),
+    { id: 'info', label: g.info.heading },
+    { id: 'cancel', label: g.cancel.heading },
+  ]
   return (
-    <GuidePage lang={lang} page="guide" kicker="INFORMATION" image={P.exterior}>
-      <Block kicker="INFORMATION" title={g.info.heading} narrow>
-        <InfoList items={g.info.items} />
-      </Block>
-      <Block kicker="CANCELLATION" title={g.cancel.heading} tone="tint" narrow>
-        {/* キャンセル規定が分からない宿は items を空にし、note に「お問い合わせください」と書く */}
-        {g.cancel.items.length > 0 && <InfoList items={g.cancel.items} labelWidth="13rem" />}
-        <p className={`${g.cancel.items.length > 0 ? 'mt-4 text-xs' : 'text-sm'} leading-relaxed text-muted-foreground`}>※ {g.cancel.note}</p>
-      </Block>
-      <Block kicker="FAQ" title={g.faq.heading} narrow>
-        <div className="space-y-3">
-          {g.faq.items.map((item) => (
-            <details key={item.q} className="group rounded-sm border bg-card">
-              <summary className="flex cursor-pointer list-none items-start gap-3 p-5 font-medium [&::-webkit-details-marker]:hidden">
-                <span aria-hidden="true" className="font-serif text-primary">
-                  Q.
-                </span>
-                <span className="flex-1 leading-relaxed">{item.q}</span>
-                <Icon
-                  name="chevronDown"
-                  className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <div className="flex gap-3 border-t px-5 py-4">
-                <span aria-hidden="true" className="font-serif text-primary">
-                  A.
-                </span>
-                <p className="text-sm leading-loose md:text-base">{item.a}</p>
+    <SiteFrame lang={lang} page="guide" {...frameTitle(lang, 'guide')}>
+      <PageTitle lang={lang} page="guide">
+        <IndexC items={sections} />
+      </PageTitle>
+      <div className="mx-auto max-w-3xl space-y-16 px-5 pb-20 md:pb-28">
+        {g.before.length > 0 && (
+          <section id="before" className="scroll-mt-32 space-y-10">
+            {g.before.map((b) => (
+              <div key={b.title}>
+                <HeadC title={b.title} as="h3" />
+                <p className="mt-3 text-sm leading-loose text-muted-foreground">
+                  <Phrases text={b.text} />
+                </p>
               </div>
-            </details>
-          ))}
+            ))}
+          </section>
+        )}
+        <section>
+          <HeadC id="info" title={g.info.heading} />
+          <div className="mt-6">
+            <KeyTable rows={g.info.items} labelWidth="8rem" />
+          </div>
+        </section>
+        <section>
+          <HeadC id="cancel" title={g.cancel.heading} />
+          {/* キャンセル規定が分からない宿は items を空にし、note に「お問い合わせください」と書く */}
+          {g.cancel.items.length > 0 && (
+            <div className="mt-6">
+              <KeyTable rows={g.cancel.items} labelWidth="10rem" />
+            </div>
+          )}
+          {g.cancel.note && <p className="mt-4 text-xs leading-relaxed text-muted-foreground">※ {g.cancel.note}</p>}
+        </section>
+        <div className="border bg-secondary p-6 text-center">
+          <p className="font-serif text-lg">{t.reserve.heading}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t.reserve.phoneLabel} {t.reserve.phone}
+          </p>
+          <Link
+            to={pagePath(lang, 'reserve')}
+            className="mt-5 inline-flex h-12 items-center gap-2 bg-accent px-8 text-sm font-bold text-accent-foreground"
+          >
+            <Icon name="calendar" className="size-4" />
+            {t.ui.reserveCta}
+          </Link>
         </div>
-      </Block>
-    </GuidePage>
+      </div>
+    </SiteFrame>
+  )
+}
+
+/* ---------- 交通（地図 → 行き方 → 駐車場・送迎） ---------- */
+
+export function AccessPage({ lang }: { lang: LangCode }) {
+  const t = contents[lang]
+  const a = t.access
+  const ja = lang === 'ja'
+  return (
+    <SiteFrame lang={lang} page="access" {...frameTitle(lang, 'access')}>
+      <PageTitle lang={lang} page="access" />
+      <div className="mx-auto max-w-5xl space-y-20 px-5 pb-20 md:pb-28">
+        <section>
+          <HeadC title={ja ? '地図' : 'Map'} />
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Address text={a.address} />
+          </p>
+          <div className="mt-6">
+            <MapBlock lang={lang} className="aspect-[4/3] md:aspect-[21/9]" />
+          </div>
+        </section>
+        <section>
+          <HeadC title={ja ? '行き方' : 'How to get here'} />
+          <div className="mt-6">
+            <KeyTable rows={a.routes} labelWidth="7rem" />
+          </div>
+        </section>
+        <section className="grid gap-12 md:grid-cols-2">
+          {[a.parking, a.shuttle].map((item) => (
+            <div key={item.heading}>
+              <HeadC title={item.heading} />
+              <p className="mt-4 text-sm leading-loose text-muted-foreground">
+                <Phrases text={item.text} />
+              </p>
+            </div>
+          ))}
+        </section>
+      </div>
+    </SiteFrame>
+  )
+}
+
+/* ---------- よくある質問（分類ごとに、答えを開いたまま並べる。上に分類の目次） ---------- */
+
+export function FaqPage({ lang }: { lang: LangCode }) {
+  const t = contents[lang]
+  const groups = t.faq.groups
+  return (
+    <SiteFrame lang={lang} page="faq" {...frameTitle(lang, 'faq')}>
+      <PageTitle lang={lang} page="faq">
+        <IndexC items={groups.map((g, i) => ({ id: `faq-${i}`, label: g.heading, count: g.items.length }))} />
+      </PageTitle>
+      <div className="mx-auto max-w-3xl space-y-16 px-5 pb-20 md:pb-28">
+        {groups.map((g, i) => (
+          <section key={g.heading}>
+            <HeadC id={`faq-${i}`} title={g.heading} />
+            <dl className="mt-6 divide-y border-y">
+              {g.items.map((it) => (
+                <div key={it.q} className="py-5">
+                  <dt className="flex gap-3 font-medium">
+                    <span aria-hidden="true" className="font-display text-primary">
+                      Q
+                    </span>
+                    <span>
+                      <Phrases text={it.q} />
+                    </span>
+                  </dt>
+                  <dd className="mt-2 flex gap-3 text-sm leading-loose text-muted-foreground">
+                    <span aria-hidden="true" className="font-display text-primary">
+                      A
+                    </span>
+                    <span>
+                      <Phrases text={it.a} />
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+    </SiteFrame>
+  )
+}
+
+/* ---------- 宿の物語（里山十帖の「十の物語」：番号つきの物語を、写真と左右交互に） ---------- */
+
+/** 物語の写真（章の順）。足りない章は写真なし */
+const storyPhotos = [P.exterior, P.welcome, P.food, P.spot1]
+
+export function StoryPage({ lang }: { lang: LangCode }) {
+  const t = contents[lang]
+  return (
+    <SiteFrame lang={lang} page="story" {...frameTitle(lang, 'story')}>
+      <PageTitle lang={lang} page="story" image={P.hero} />
+      <div className="mx-auto max-w-5xl space-y-16 px-5 pb-20 md:space-y-24 md:pb-28">
+        {t.story.chapters.map((c, i) => {
+          const img = storyPhotos[i]
+          return (
+            <Reveal key={c.title}>
+              <article className={`grid items-center gap-8 ${img ? 'md:grid-cols-2 md:gap-14' : ''}`}>
+                {img && <img src={img} alt="" loading="lazy" className={`aspect-[4/3] w-full object-cover ${i % 2 ? 'md:order-2' : ''}`} />}
+                <div>
+                  <p className="font-display text-4xl text-primary/70">{String(i + 1).padStart(2, '0')}</p>
+                  <h2 className="mt-2 font-serif text-xl font-medium md:text-2xl">
+                    <Phrases text={c.title} />
+                  </h2>
+                  {c.body.map((b) => (
+                    <p key={b} className="mt-4 text-sm leading-loose text-muted-foreground">
+                      <Phrases text={b} />
+                    </p>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
+          )
+        })}
+      </div>
+    </SiteFrame>
+  )
+}
+
+/* ---------- 日々の便り（お知らせ。管理画面で宿の方が書く） ---------- */
+
+export function NewsPage({ lang }: { lang: LangCode }) {
+  return (
+    <SiteFrame lang={lang} page="news" {...frameTitle(lang, 'news')}>
+      <PageTitle lang={lang} page="news" />
+      <div className="mx-auto max-w-5xl px-5 pb-20 md:pb-28">
+        <JournalList lang={lang} full />
+      </div>
+    </SiteFrame>
   )
 }

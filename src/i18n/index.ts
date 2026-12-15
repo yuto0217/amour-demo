@@ -2,7 +2,7 @@ import { en } from './en'
 import { ja } from './ja'
 import type { Content, SitePage } from './types'
 
-export { sitePages, type SitePage } from './types'
+export { extraPages, sitePages, type SitePage } from './types'
 
 export type LangCode = 'ja' | 'en'
 

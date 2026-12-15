@@ -1,11 +1,10 @@
 import { lazy, StrictMode, Suspense, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { languages, pagePath, sitePages, type LangCode, type PageKind } from './i18n'
-import { AccessPage, GuidePageView, PlansPage, SightseeingPage } from './pages/GuidePages'
+import { extraPages, languages, pagePath, sitePages, type LangCode, type PageKind } from './i18n'
+import { AccessPage, FaqPage, GuidePageView, NewsPage, PlansPage, SightseeingPage, StoryPage } from './pages/GuidePages'
 import { HomePage } from './pages/HomePage'
-import { NewsPage } from './pages/NewsPage'
 import { CuisinePage, FacilitiesPage, OnsenPage, RoomsPage } from './pages/StayPages'
 import { ReservePage } from './ReservePage'
 import { trackVisits } from './visits'
@@ -25,12 +24,14 @@ const pages: Record<PageKind, (props: { lang: LangCode }) => ReactElement | null
   access: AccessPage,
   sightseeing: SightseeingPage,
   guide: GuidePageView,
+  faq: FaqPage,
+  story: StoryPage,
   news: NewsPage,
   reserve: ReservePage,
 }
 
 /** この宿で使うページ（sitePages にないページ、たとえば温泉のない宿の onsen は作らない） */
-const usedPages: PageKind[] = ['home', ...sitePages, 'reserve']
+const usedPages: PageKind[] = ['home', ...sitePages, ...extraPages, 'reserve']
 
 /**
  * すべての言語 × すべてのページ。それ以外の URL は日本語のトップページ。
@@ -43,11 +44,6 @@ const router = createBrowserRouter([
       return { path: pagePath(lang.code, page), element: <Page lang={lang.code} /> }
     }),
   ),
-  // 「宿について」のページはトップの WELCOME にまとめた。以前の URL はトップのその場所へ
-  ...languages.map((lang) => ({
-    path: `${lang.path === '/' ? '' : lang.path}/about`,
-    element: <Navigate replace to={{ pathname: pagePath(lang.code), hash: '#about' }} />,
-  })),
   {
     path: '/admin',
     element: (

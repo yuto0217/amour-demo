@@ -1,13 +1,11 @@
 import type { Content } from './types'
 
-/**
- * English. Translated from ja.ts (do not add facts that are not in the Japanese text).
- */
+/** English. Translated from ja.ts (do not add information that is not in Japanese). */
 export const en: Content = {
   meta: {
-    title: 'Pension Amour | Freshly baked bread at the southern foot of Yatsugatake (sample site)',
+    title: 'Pension Amour | A forest inn at Kai-Oizumi, southern Yatsugatake (sample site)',
     description:
-      'A sample website for Pension Amour, about 1,150 m up at the southern foot of the Yatsugatake Mountains in Hokuto, Yamanashi. An 8-minute walk from Kai-Oizumi Station. Breakfast is homemade bread, fresh from the oven.',
+      'A sample website for Pension Amour, in the forest at about 1,150 m in southern Yatsugatake, Oizumi, Hokuto, Yamanashi. 8 minutes on foot from Kai-Oizumi Station. Homemade bread baked every morning.',
   },
   demo: {
     notice: 'This is a sample website created for a proposal.',
@@ -16,149 +14,166 @@ export const en: Content = {
   area: 'YATSUGATAKE',
   nav: {
     home: 'Home',
-    rooms: 'Rooms',
-    onsen: 'Hot spring',
     cuisine: 'Dining',
-    facilities: 'Facilities',
+    rooms: 'Rooms',
     plans: 'Plans',
-    access: 'Access',
-    sightseeing: 'Sightseeing',
-    guide: 'Guide',
-    news: 'News',
+    facilities: 'Facilities',
+    onsen: 'Hot springs',
+    sightseeing: 'Explore',
+    guide: 'Before booking',
+    access: 'Getting here',
+    faq: 'Q&A',
+    story: 'Concept',
+    news: 'Journal',
   },
   pages: {
-    onsen: { title: 'Hot spring', lead: '' },
-    rooms: { title: 'Rooms', lead: 'Five rooms: twins, a triple and Japanese-Western rooms suited to families.' },
-    cuisine: { title: 'Dining', lead: 'A Western full-course dinner with highland vegetables, and homemade bread for breakfast.' },
-    facilities: { title: 'Facilities', lead: 'A living room with a wood stove, private baths, and bread making.' },
+    cuisine: { title: 'Dining', lead: 'Breakfast is homemade bread, prepared and baked every morning. Dinner is a Western-style full course with plenty of highland vegetables.' },
+    rooms: { title: 'Rooms', lead: 'We have five rooms: twins, a triple and Japanese-Western rooms. Toilets, washrooms and baths are shared.' },
     plans: { title: 'Plans', lead: '' },
-    access: { title: 'Access', lead: 'An 8-minute walk from Kai-Oizumi Station on the JR Koumi Line.' },
-    sightseeing: { title: 'Sightseeing', lead: 'Hot springs, skiing and fruit picking around the southern foot of Yatsugatake.' },
-    guide: { title: 'Guide & FAQ', lead: 'Check-in and check-out, payment, cancellation policy and more.' },
-    news: { title: 'News', lead: 'News from the inn.' },
+    facilities: { title: 'Facilities', lead: 'A living room with a wood stove and two private baths. After breakfast, you can try making bread.' },
+    onsen: { title: 'Hot springs', lead: '' },
+    sightseeing: { title: 'Explore', lead: 'The Panorama no Yu day-use hot spring is 9 minutes on foot. Here are places we often recommend.' },
+    guide: { title: 'Before booking', lead: 'To help you enjoy your stay, here are a few things we would like you to know before you book.' },
+    access: { title: 'Getting here', lead: '8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line, and about 10 minutes by car from Nagasaka IC on the Chuo Expressway.' },
+    faq: { title: 'Q&A', lead: 'Questions we are often asked. Please feel free to call us about anything else.' },
+    story: { title: 'Concept', lead: 'The story of a small pension in the forest of southern Yatsugatake.' },
+    news: { title: 'Journal', lead: 'News and seasonal notes from the inn.' },
   },
   ui: {
     menu: 'Menu',
     skip: 'Skip to content',
     reserveCta: 'Check availability',
     more: 'Learn more',
+    roomCta: 'Check this room',
+    call: 'Call',
   },
   home: {
     title: ['A forest inn at Yatsugatake.', 'Enjoy our fresh-baked bread.'],
-    lead: 'Surrounded by the forests of southern Yatsugatake, 8 minutes on foot from Kai-Oizumi Station. Our homemade bread, prepared and baked every morning, is popular with our guests.',
-    introHeading: 'Feel the seasons at a forest inn and taste fresh-baked bread in the morning',
-    cardsHeading: 'More about Amour',
-  },
-  about: {
-    sections: [
-      {
-        title: 'Stay at a forest pension at the foot of Yatsugatake',
-        body: [
-          'Amour is a pension about 1,150 m up at the southern foot of the Yatsugatake Mountains, 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line. There are five rooms: twins, a triple and Japanese-Western rooms. Relax in the living room by the wood stove.',
-        ],
-      },
-      {
-        title: 'Taste homemade bread baked every morning',
-        body: [
-          'Our breakfast bread is homemade, prepared and baked every morning. Many guests have praised its fresh-baked aroma and taste. Dinner is a Western full course with highland vegetables.',
-        ],
-      },
-      {
-        title: 'Enjoy the four seasons at the foot of Yatsugatake',
-        body: [
-          'Fresh green in spring, blue skies and pasture breezes in summer, autumn leaves and insect songs in autumn, and snow, a warm fire and starry skies in winter. At about 1,150 m, even snack bags puff up with the air pressure.',
-          'Come to the southern foot of Yatsugatake, where you are sure to find something you forgot in the city.',
-        ],
-      },
-    ],
-    local: {
-      heading: 'The southern foot of Yatsugatake',
-      lead: 'Walk the Kiyosato highlands, ski in winter and gaze up at a sky full of stars at night: enjoy the nature of southern Yatsugatake all day long.',
-      items: [
-        { title: 'Kiyosato highlands', text: 'Around Kiyosato, the next station on the Koumi Line, are Seisenryo and Moeginomura. Enjoy a highland stroll in the pasture breeze.' },
-        { title: 'Sun Meadows Kiyosato', text: 'The nearest ski area, about 15 minutes by car. Stay packages with lift tickets are available.' },
-        { title: 'Starry skies', text: 'At about 1,150 m, countless stars fill the sky on clear nights. Winter above all is the season of snow, a warm fire and starry skies. After dinner, step outside and look up.' },
+    message: {
+      heading: 'A forest pension in southern Yatsugatake',
+      body: [
+        'Amour is a pension in the forest at about 1,150 m on the southern slopes of the Yatsugatake mountains. It is 8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line.',
+        'Our homemade bread, prepared and baked every morning, is popular with our guests. Please relax in the living room by the wood stove.',
+      ],
+      signature: '',
+    },
+    cards: {
+      story: 'The story of a small pension in the forest of southern Yatsugatake.',
+      cuisine: 'Homemade bread baked every morning, and a Western-style full-course dinner.',
+      rooms: 'Five rooms: twins, a triple and Japanese-Western rooms, good for families too.',
+      facilities: 'A living room with a wood stove, and two private baths for families.',
+      sightseeing: 'Panorama no Yu is 9 minutes on foot. Kiyosato’s highlands, and skiing in winter.',
+      guide: 'Shared toilets and baths, no credit cards and more. Things to know before you book.',
+      access: '8 minutes on foot from Kai-Oizumi Station, about 10 minutes by car from Nagasaka IC.',
+    },
+    location: {
+      heading: 'Kai-Oizumi, southern Yatsugatake',
+      rows: [
+        { label: 'From Kai-Oizumi Station, JR Koumi Line (on foot)', value: 'About 8 min' },
+        { label: 'From Nagasaka IC, Chuo Expressway (by car)', value: 'About 10 min' },
+        { label: 'To Sun Meadows Kiyosato (by car)', value: 'About 15 min' },
       ],
     },
   },
+  story: {
+    chapters: [
+      {
+        title: 'A forest pension at about 1,150 m',
+        body: ['Amour stands in the forest at about 1,150 m on the southern slopes of Yatsugatake. With five rooms (twins, a triple and Japanese-Western rooms), we welcome only a few groups at a time.'],
+      },
+      {
+        title: 'Homemade bread, baked every morning',
+        body: ['The bread for breakfast is homemade, prepared and baked every morning. Many guests have praised its fresh-baked aroma and taste. After breakfast, you can try making bread too.'],
+      },
+      {
+        title: 'A Western-style full course with highland vegetables',
+        body: ['Dinner is a homemade Western-style full course with plenty of highland vegetables: soup, salad, a main dish, a second main, rice and dessert.'],
+      },
+      {
+        title: 'The seasons of southern Yatsugatake',
+        body: ['Fresh greenery in spring, blue skies and pasture breezes in summer, autumn leaves and the sound of insects in fall, and snow, a fire and starry skies in winter. Come to southern Yatsugatake, where you are sure to find something you had forgotten in the city.'],
+      },
+    ],
+  },
   rooms: {
-    labels: { size: 'Size', beds: 'Beds', capacity: 'Capacity', view: 'View', facilities: 'Facilities' },
+    labels: { size: 'Size', beds: 'Bedding', capacity: 'Capacity', view: 'View', facilities: 'Facilities' },
     priceFrom: 'From {price} per adult',
     items: [
       {
         type: 'room',
         name: 'Japanese-Western rooms (2)',
-        text: 'A Western room with beds joined to a tatami room. One has a double bed and one has twin beds. Suited to families.',
+        text: 'A Western-style bedroom joined to a tatami room. One room has a double bed and one has twin beds. Good for families.',
         size: '',
-        beds: 'Beds + tatami room',
+        beds: 'Beds and tatami room',
         capacity: '2–4 guests',
         view: '',
         facilities: ['Air conditioning (central heating in winter)', 'TV', 'Wi-Fi', 'Down duvets'],
       },
       {
         type: 'room',
-        name: 'Twin rooms (2) and triple room (1)',
-        text: 'The twin rooms have a semi-double and a single bed; the triple has three single beds. The windows look out on trees, and some rooms see the night lights of Kofu.',
+        name: 'Twin (2) and triple (1)',
+        text: 'The twins have a semi-double and a single bed; the triple has three single beds. The windows look out on green trees, and from some rooms you can see the night view of Kofu.',
         size: '',
         beds: 'Beds',
-        capacity: 'Twin 2 / Triple 2–3 guests',
-        view: 'Trees',
+        capacity: 'Twin 2 guests, triple 2–3 guests',
+        view: 'Green trees',
         facilities: ['Air conditioning (central heating in winter)', 'TV', 'Wi-Fi', 'Down duvets'],
       },
     ],
     amenities: {
       heading: 'About the rooms',
       items: [
-        'Toilets, washrooms and baths are shared (toilets with bidet seats, and a washroom for women)',
-        'Bath towels are in the rooms; hair dryers, shampoo and soap are in the washroom and bathroom',
-        'Toothbrushes and face towels can be rented for ¥100, and yukata for ¥400',
-        'A refrigerator and microwave are available',
-        'The whole building is non-smoking (there is an outdoor smoking area)',
+        'Toilets, washrooms and baths are shared (toilets with bidet, a washroom for women only)',
+        'Bath towels are in the rooms; hair dryers and shampoo are in the washroom and bathroom',
+        'Toothbrush and face towel 100 yen each; yukata robe 400 yen',
+        'You are welcome to use the refrigerator and microwave',
+        'The whole inn is non-smoking (there is an outdoor smoking area)',
       ],
     },
   },
   cuisine: {
+    promises: ['We prepare and bake the breakfast bread every morning', 'Dinner is Western-style, with plenty of highland vegetables', 'All our dishes are homemade', 'Please tell us about foods you cannot eat before you book'],
     meals: [
       {
         name: 'Dinner',
-        style: 'Western full course',
+        style: 'Western-style full course',
         time: '18:30–20:00',
-        text: 'A homemade Western full course with plenty of highland vegetables: soup, salad, main dish, second main, rice and dessert.',
+        text: 'A homemade Western-style full course with plenty of highland vegetables: soup, salad, a main dish, a second main, rice and dessert.',
       },
       {
         name: 'Breakfast',
         style: 'Fresh-baked bread',
         time: '8:00',
-        text: 'Homemade bread, prepared and baked in the morning. Because we time it to the baking, breakfast cannot be served earlier.',
+        text: 'A breakfast of homemade bread, prepared and baked in the morning. Because it is timed to the baking, breakfast cannot be served earlier.',
       },
     ],
     menu: {
       heading: 'Bread and celebration cakes',
       note: '',
       items: [
-        'After breakfast you can try bread making (2 people or more)',
-        'Birthday cakes are available (12 cm ¥3,500, 15 cm ¥4,500)',
-        'Please ask about lunch or dinner only',
+        'Bread-making after breakfast (two people or more)',
+        'Birthday cakes (12 cm 3,500 yen, 15 cm 4,500 yen)',
+        'Please ask us about lunch or dinner only',
       ],
     },
     allergy: {
       heading: 'Allergies',
-      text: 'If there is anything you cannot eat, please contact us before booking.',
+      text: 'If there is anything you cannot eat, please contact us before you book.',
     },
   },
   facilities: {
     items: [
-      { name: 'Living room with a wood stove', hours: '', text: 'A living room with a wood stove, a large TV, a counter, games and manga. There is also a massage chair.' },
-      { name: 'Bread making', hours: 'From about 9:00', text: 'We prepare the dough. Shape it as you like and take the bread home when it comes out of the oven around 10:00. For 2 people or more; may not be available on busy days.' },
-      { name: 'Private baths (2)', hours: '15:00–23:00, 6:30–10:00', text: 'Lockable baths you can use privately with your family. They are not hot springs.' },
+      { name: 'Living room with wood stove', hours: '', text: 'A living room with a wood stove, a large TV, a counter, games and manga. There is also a massage chair.' },
+      { name: 'Bread-making', hours: 'From about 9:00', text: 'We prepare the dough. Shape it as you like, and take the bread home as a souvenir when it is baked at about 10:00. Two people or more. On busy days we may not be able to offer it.' },
+      { name: 'Private baths (2)', hours: '15:00–23:00, 6:30–10:00', text: 'Lock the door and enjoy the bath privately with your family. They are not hot springs.' },
       { name: 'Covered deck', hours: '', text: 'We turned the balcony into a covered deck.' },
-      { name: 'Training camps and groups', hours: '', text: 'Tennis circles and clubs are welcome. Please ask about group discounts or booking the whole inn for about 8 adults or more.' },
+      { name: 'Training camps and groups', hours: '', text: 'Tennis circles and clubs are welcome for training camps. For about eight adults or more, please ask about group discounts and private use.' },
     ],
   },
   plans: {
-    note: 'Prices are per adult per night, including tax and service charge. Prices differ on nights before holidays, for small groups and over the New Year.',
-    perPerson: 'per adult',
-    empty: 'There are no plans available at the moment.',
+    note: 'Prices are per adult per night, including tax and service. They differ on days before holidays, for small groups and over the New Year.',
+    perPerson: 'Per adult',
+    empty: 'No plans are currently available.',
     book: 'Book this plan',
   },
   access: {
@@ -167,38 +182,39 @@ export const en: Content = {
     mapQuery: '山梨県北杜市大泉町西井出8240-1548',
     routes: [
       { label: 'By car', value: 'About 10 minutes from Nagasaka IC on the Chuo Expressway toward Oizumi Station (about 2 hours from Tokyo to Nagasaka IC). From the Nagoya side, about 15 minutes from Kobuchizawa IC via the Yatsugatake Kogen Line; turn right at the Tennyosan traffic light.' },
-      { label: 'By train', value: 'An 8-minute walk from Kai-Oizumi Station on the JR Koumi Line (about 2 hours by limited express from Shinjuku to Kobuchizawa, then about 23 minutes on the Koumi Line).' },
+      { label: 'By train', value: '8 minutes on foot from Kai-Oizumi Station on the JR Koumi Line (about 2 hours from Shinjuku to Kobuchizawa by limited express, then about 23 minutes on the Koumi Line).' },
     ],
     parking: { heading: 'Parking', text: 'Free parking is available.' },
-    shuttle: { heading: 'Arrival time', text: 'Please arrive 15:00–18:00 with dinner, or 17:00–22:30 with breakfast only or room only.' },
+    shuttle: { heading: 'Arrival time', text: 'Please arrive between 15:00 and 18:00 with dinner and breakfast, or between 17:00 and 22:30 with breakfast only or room only.' },
   },
   sightseeing: {
     spots: [
-      { name: 'Kai-Oizumi Onsen Panorama-no-Yu', distance: '9 min on foot', text: 'A day-use hot spring with an open-air bath. Bath tickets (adults ¥750) are sold at the inn.' },
-      { name: 'Sun Meadows Kiyosato', distance: 'About 15 min by car', text: 'The nearest ski area. Stay packages with lift tickets are available.' },
-      { name: 'Moeginomura and Seisenryo', distance: '', text: 'For a stroll around Kiyosato.' },
+      { name: 'Kai-Oizumi Onsen Panorama no Yu', distance: '9 min on foot', text: 'A day-use hot spring with an outdoor bath. You can buy tickets (750 yen per adult) at the inn.' },
+      { name: 'Kiyosato highlands', distance: 'Next station on the Koumi Line', text: 'Around Kiyosato Station are Seisenryo and Moeginomura. Enjoy a walk in the highlands in the pasture breeze.' },
+      { name: 'Sun Meadows Kiyosato', distance: 'About 15 min by car', text: 'The nearest ski resort. Stay packages with lift tickets are available.' },
       { name: 'Suntory Hakushu Distillery', distance: '', text: 'A whisky distillery.' },
       { name: 'Fruit picking', distance: '', text: 'Cherries (June), blueberries (late June–July), grapes (August–October), apples (October–November).' },
+      { name: 'Starry skies', distance: 'Around the inn', text: 'At about 1,150 m, on clear nights the sky fills with stars. After dinner, step outside for a moment and look up.' },
     ],
     course: {
       heading: 'A bread-making morning',
-      lead: 'How the bread-making experience after breakfast goes.',
+      lead: 'How the bread-making after breakfast works.',
       steps: [
-        { time: '8:00', title: 'Breakfast', text: 'Breakfast with fresh-baked bread.' },
-        { time: 'About 9:00', title: 'Bread making', text: 'Shape the dough we prepare as you like (20–30 minutes).' },
+        { time: '8:00', title: 'Breakfast', text: 'A breakfast of fresh-baked bread.' },
+        { time: 'About 9:00', title: 'Bread-making', text: 'Shape the dough we prepare as you like (20–30 minutes).' },
         { time: 'About 10:00', title: 'Out of the oven', text: 'Take your bread home as a souvenir.' },
       ],
     },
   },
   guide: {
     info: {
-      heading: 'Guide',
+      heading: 'Information',
       items: [
-        { label: 'Check-in', value: '15:00–18:00 with dinner; 17:00–22:30 with breakfast only or room only' },
+        { label: 'Check-in', value: 'With dinner and breakfast 15:00–18:00; breakfast only or room only 17:00–22:30' },
         { label: 'Check-out', value: 'By 10:00' },
-        { label: 'Payment', value: 'Cash, PayPay, d Barai (credit cards are not accepted)' },
-        { label: 'Pets', value: 'Dogs and cats are not allowed inside (they may stay in your car). Hamsters, small birds and the like are allowed in cages (please tell us when booking)' },
-        { label: 'Smoking', value: 'The whole building is non-smoking (there is an outdoor smoking area)' },
+        { label: 'Payment', value: 'Cash, PayPay, d-barai (credit cards are not accepted)' },
+        { label: 'Pets', value: 'Dogs and cats may not enter the inn (they may stay in your car). Hamsters, small birds and the like are allowed in a cage (please tell us when you book)' },
+        { label: 'The inn', value: 'Non-smoking throughout (there is an outdoor smoking area)' },
       ],
     },
     cancel: {
@@ -206,32 +222,52 @@ export const en: Content = {
       items: [
         { label: 'From 3 days before', value: '20% of the room charge' },
         { label: 'The day before', value: '70% of the room charge' },
-        { label: 'On the day, until 12:00', value: '90% of the room charge' },
-        { label: 'On the day after 12:00, or no-show', value: '100% of the room charge' },
+        { label: 'On the day until 12:00', value: '90% of the room charge' },
+        { label: 'On the day after 12:00 / no-show', value: '100% of the room charge' },
       ],
       note: '',
     },
-    faq: {
-      heading: 'Frequently asked questions',
-      items: [
-        { q: 'How much is it for children?', a: 'Elementary school children are ¥10,000 with dinner and breakfast. Please ask about rates for ages 0–5.' },
-        { q: 'Is there an early booking discount?', a: 'Yes, there is a discount for booking early by email, and a discount for consecutive nights.' },
-        { q: 'Can breakfast be served earlier?', a: 'We bake the bread from early morning, so breakfast cannot be served earlier.' },
-        { q: 'Is there a hot spring nearby?', a: 'Panorama-no-Yu, with an open-air bath, is 9 minutes away on foot. Bath tickets are sold at the inn for ¥750.' },
-      ],
-    },
+    before: [
+      { title: 'Shared toilets and baths', text: 'Rooms have no toilet or bath. There are two private baths you can use with your family (not hot springs).' },
+      { title: 'No credit cards', text: 'Please pay by cash, PayPay or d-barai.' },
+      { title: 'Breakfast is at 8:00', text: 'Because we prepare and bake the bread in the morning, breakfast cannot be served earlier.' },
+      { title: 'Dogs and cats may not enter the inn', text: 'They may wait in your car. Hamsters, small birds and the like are welcome in a cage.' },
+    ],
+  },
+  faq: {
+    groups: [
+      {
+        heading: 'Stay and rates',
+        items: [
+          { q: 'What are the rates for children?', a: 'Elementary school children are 10,000 yen with dinner and breakfast. Please ask us about rates for ages 3–5 and 0–2.' },
+          { q: 'Is there a discount for booking early?', a: 'Yes, there is a discount for booking early by email. There is also a discount for consecutive nights.' },
+        ],
+      },
+      {
+        heading: 'Meals',
+        items: [
+          { q: 'Can breakfast be served earlier?', a: 'Because we prepare and bake the bread in the morning, breakfast cannot be served earlier.' },
+          { q: 'Can we order a birthday cake?', a: 'Yes. 12 cm 3,500 yen, 15 cm 4,500 yen.' },
+        ],
+      },
+      {
+        heading: 'Baths',
+        items: [{ q: 'Is there a hot spring nearby?', a: 'Panorama no Yu (with an outdoor bath) is 9 minutes on foot. You can buy tickets at the inn for 750 yen.' }],
+      },
+    ],
   },
   reserve: {
     heading: 'Reservations & inquiries',
     lead: 'You can also book by phone, fax or email.',
     phoneLabel: 'Phone',
     phone: '+81-551-38-3475',
-    hours: 'Fax +81-551-38-0310 / Email: p.amour@nifty.com',
+    hours: 'Fax: +81-551-38-0310 / Email: p.amour@nifty.com',
     online: 'Check availability online',
-    onlineNote: 'This is a sample site, so bookings made here will not reach the inn.',
+    onlineNote: 'This is a sample site. Bookings made here are not sent to the inn.',
   },
   news: {
     heading: 'News',
+    lead: 'News and seasonal notes from the inn.',
     more: 'All news',
     empty: 'No news yet.',
     back: 'Back to home',

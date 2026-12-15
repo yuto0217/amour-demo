@@ -6,35 +6,42 @@ import type { RoomType } from '../booking/rules'
  */
 
 /**
- * 宿のサイトに置けるページ（トップと予約ページ以外）。
- * onsen（温泉・お風呂）は、温泉や特色のあるお風呂がある宿だけ sitePages に入れる（文章は Content の onsen）
- * facilities は館内施設（共用の設備）。「過ごし方」のページは作らない（宿の外の見どころ・イベント・季節の景色は sightseeing に書く）
+ * 宿のサイトに置けるページ（トップと予約ページ以外）。里山十帖のサイトの構成を参考にしている（マ・メゾンC案、2026年12月15日）
+ *   story コンセプト（宿の物語）／cuisine お食事／onsen 温泉（温泉や特色のあるお風呂がある宿だけ）／rooms 客室／plans 宿泊プラン／
+ *   facilities 館内／sightseeing 周辺を楽しむ／guide ご予約の前に／access 交通／faq よくある質問
+ *   news 日々の便り（お知らせ）は、タブには出さず、どのページの下の帯・トップのカード・フッターから開く
  */
 export type SitePage =
-  | 'rooms'
-  | 'onsen'
   | 'cuisine'
-  | 'facilities'
+  | 'rooms'
   | 'plans'
-  | 'access'
+  | 'facilities'
+  | 'onsen'
   | 'sightseeing'
   | 'guide'
+  | 'access'
+  | 'faq'
+  | 'story'
   | 'news'
 
 /**
- * この宿のサイトで使うページ。並び順がメニューの順。
- * 温泉の宿は 'rooms' の次に 'onsen' を入れ、Content の onsen を書き、写真の bath1・bath2 を入れる
+ * タブに出すページ。並び順がタブの順（里山十帖の順にならい、一番左にコンセプトを置く。Yuto の指示、2026年12月15日）。
+ * 温泉の宿は 'cuisine'（お食事）の次に 'onsen' を入れ、Content の onsen を書き、写真の bath1・bath2 を入れる（Yuto の指示、2026年12月15日）
  */
 export const sitePages: readonly SitePage[] = [
-  'rooms',
+  'story',
   'cuisine',
-  'facilities',
+  'rooms',
   'plans',
-  'access',
+  'facilities',
   'sightseeing',
   'guide',
-  'news',
+  'access',
+  'faq',
 ]
+
+/** タブの外のページ（トップのカード・フッターから開く） */
+export const extraPages: readonly SitePage[] = ['news']
 
 type Item = { label: string; value: string }
 
@@ -42,38 +49,37 @@ export interface Content {
   meta: { title: string; description: string }
   /** 画面の一番上に出す「見本サイトです」の表示 */
   demo: { notice: string }
-  /** 宿の名前（ロゴ・フッター） */
+  /** 宿の名前（ヘッダー・フッター） */
   innName: string
-  /** ヘッダーの宿名の横に出す地名の英字（例：HARA, YATSUGATAKE） */
+  /** 宿名の下とトップの写真に小さく出す地名の英字（例：HARA · YATSUGATAKE） */
   area: string
-  /** メニューに出す各ページの名前（使わないページの分も書いておく。sitePages にないページは出ない） */
+  /** タブ・フッターに出す各ページの名前（使わないページの分も書いておく。sitePages・extraPages にないページは出ない） */
   nav: { home: string } & Record<SitePage, string>
-  /** 各ページの上の見出し（タイトルと、ひとこと説明） */
+  /** 各ページの上の見出しと、ひとこと説明 */
   pages: Record<SitePage, { title: string; lead: string }>
   ui: {
     menu: string
     skip: string
-    /** どのページにも出す予約ボタン */
+    /** どのページにも出す予約ボタン（ヘッダー・スマホの画面下） */
     reserveCta: string
+    /** 「くわしく見る」 */
     more: string
+    /** 客室ごとの予約ボタン（「このお部屋の空室を見る」） */
+    roomCta: string
+    call: string
   }
   home: {
+    /** 大きな写真に乗せる短い言葉（行ごと） */
     title: string[]
-    lead: string
-    introHeading: string
-    /** 各ページへの入口のカードの区切りの見出し（「〇〇をもっと知る」） */
-    cardsHeading: string
+    /** 宿の方からのごあいさつ（里山十帖の開業の言葉の位置）。heading の \n はスマホだけの改行。signature は空欄なら出さない */
+    message: { heading: string; body: string[]; signature: string }
+    /** トップの縦に並ぶカードの短い説明（ページごと。書いたページだけカードを出す。並びは sitePages・extraPages の順） */
+    cards: Partial<Record<SitePage, string>>
+    /** 宿の場所（地名の見出しと、主な行き先からの時間） */
+    location: { heading: string; rows: Item[] }
   }
-  /** トップページの WELCOME（小見出しつきの3つの紹介。写真を1枚ずつ添える）と、そのすぐ後の土地の魅力（LOCAL） */
-  about: {
-    /**
-     * WELCOME の紹介。宿の紹介文・宿の物語を書いたあと、その文章を3つに分けて小見出しを付ける（ふつうは3つ）。
-     * 並べた順に出し、写真は HomePage.tsx の welcomePhotos の順に1枚ずつ（左右交互）
-     */
-    sections: { title: string; body: string[] }[]
-    /** 土地の魅力：WELCOME のすぐ後の別の区切り（LOCAL） */
-    local: { heading: string; lead: string; items: { title: string; text: string }[] }
-  }
+  /** 宿の物語（里山十帖の「十の物語」の位置）。番号つきで、写真と左右交互に並べる。写真は StoryPage の storyPhotos の順 */
+  story: { chapters: { title: string; body: string[] }[] }
   rooms: {
     labels: { size: string; beds: string; capacity: string; view: string; facilities: string }
     /** {price} が、その部屋のプランの一番安い料金に置き換わる */
@@ -103,6 +109,8 @@ export interface Content {
     rules: { heading: string; items: string[] }
   }
   cuisine: {
+    /** 料理の約束（里山十帖の「料理十条」の位置）。公開情報で分かることだけを短い文で。空なら出さない */
+    promises: string[]
     /** time が空欄なら時間は表示しない */
     meals: { name: string; style: string; time: string; text: string }[]
     menu: { heading: string; note: string; items: string[] }
@@ -136,8 +144,11 @@ export interface Content {
   guide: {
     info: { heading: string; items: Item[] }
     cancel: { heading: string; items: Item[]; note: string }
-    faq: { heading: string; items: { q: string; a: string }[] }
+    /** ご予約の前に知っておいていただきたいこと（トイレ・お風呂が共用など。正直に、短く）。空なら出さない */
+    before: { title: string; text: string }[]
   }
+  /** よくある質問（分類ごと。答えは開いたまま並べる） */
+  faq: { groups: { heading: string; items: { q: string; a: string }[] }[] }
   /** 電話・オンラインでの予約の案内（各ページの下） */
   reserve: {
     heading: string
@@ -151,6 +162,8 @@ export interface Content {
   /** お知らせ（トップページの欄と、/news の一覧ページ） */
   news: {
     heading: string
+    /** ページの下の「日々の便り」の帯の説明 */
+    lead: string
     more: string
     empty: string
     back: string
