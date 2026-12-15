@@ -265,6 +265,23 @@ export const en: Content = {
     online: 'Check availability online',
     onlineNote: 'This is a sample site. Bookings made here are not sent to the inn.',
   },
+  variants: {
+    a: {
+      hero: ['Gaze at the Yatsugatake stars,', 'savor fresh-baked bread.'],
+      concept: 'A five-room pension in the forest on the southern foot of Yatsugatake, about 1,150 m above sea level. We bake bread by hand every morning and serve a Western-style full-course dinner with highland vegetables.',
+      points: [
+        { title: 'Bread baked every morning', body: 'Breakfast is bread prepared and baked fresh each morning.' },
+        { title: 'Highland vegetable course', body: 'Dinner is a handmade Western-style full course with plenty of highland vegetables.' },
+        { title: 'Two private baths', body: 'Two private baths for families, and a living room with a wood stove.' },
+      ],
+    },
+    b: {
+      hero: 'In the Yatsugatake forest',
+      intro:
+        'In the forest on the southern foot of Yatsugatake, Hokuto, about 1,150 m above sea level, stands a small pension. In the morning, we serve bread prepared and baked by hand. In the evening, enjoy a Western-style full course with plenty of highland vegetables.',
+      closing: 'Relax by the wood stove in the living room.',
+    },
+  },
   news: {
     heading: 'News',
     lead: 'News and seasonal notes from the inn.',

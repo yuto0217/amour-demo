@@ -159,6 +159,16 @@ export interface Content {
     online: string
     onlineNote: string
   }
+  /**
+   * 別案のトップの言葉（2026年12月16日〜。C案＝今のサイト（/）と見比べるため、同じ中身で A案（/a）・B案（/b）も出す）
+   * a：星のや型。短い言葉と写真、表で見せる。hero は写真に乗せる短い言葉（1行11字まで）、concept はひとことのコンセプト、points は土地・宿・食などの小見出し3つ
+   * b：アマン型。大きな写真と余白、短く静かな文（「佇む」「寛ぐ」など）。hero は写真に乗せる1行、intro は宿名の下の紹介（2〜3文）、closing は最後の締めの1〜2文
+   * どれも公開情報で確かめた事実だけで書く。誇張しない
+   */
+  variants: {
+    a: { hero: string[]; concept: string; points: { title: string; body: string }[] }
+    b: { hero: string; intro: string; closing: string }
+  }
   /** お知らせ（トップページの欄と、/news の一覧ページ） */
   news: {
     heading: string

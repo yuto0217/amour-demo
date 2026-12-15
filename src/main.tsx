@@ -1,12 +1,15 @@
 import { lazy, StrictMode, Suspense, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { extraPages, languages, pagePath, sitePages, type LangCode, type PageKind } from './i18n'
 import { AccessPage, FaqPage, GuidePageView, NewsPage, PlansPage, SightseeingPage, StoryPage } from './pages/GuidePages'
 import { HomePage } from './pages/HomePage'
 import { CuisinePage, FacilitiesPage, OnsenPage, RoomsPage } from './pages/StayPages'
 import { ReservePage } from './ReservePage'
+import { HomeA, pagesComponentsA, ReserveA } from './variants/A'
+import { HomeB, pagesComponentsB, ReserveB } from './variants/B'
+import { pagesA, pagesB, variantPath } from './variants/shared'
 import { trackVisits } from './visits'
 import './index.css'
 
@@ -44,6 +47,22 @@ const router = createBrowserRouter([
       return { path: pagePath(lang.code, page), element: <Page lang={lang.code} /> }
     }),
   ),
+  // 見比べるための別案（2026年12月16日〜）。A案＝星のや型（/a）、B案＝アマン型（/b）。C案は今のサイト（/）。/c は / へ
+  ...languages.flatMap((lang) => [
+    { path: variantPath(lang.code, 'a'), element: <HomeA lang={lang.code} /> },
+    { path: variantPath(lang.code, 'a', 'reserve'), element: <ReserveA lang={lang.code} /> },
+    ...pagesA.map((p) => {
+      const Page = pagesComponentsA[p]!
+      return { path: variantPath(lang.code, 'a', p), element: <Page lang={lang.code} /> }
+    }),
+    { path: variantPath(lang.code, 'b'), element: <HomeB lang={lang.code} /> },
+    { path: variantPath(lang.code, 'b', 'reserve'), element: <ReserveB lang={lang.code} /> },
+    ...pagesB.map((p) => {
+      const Page = pagesComponentsB[p]!
+      return { path: variantPath(lang.code, 'b', p), element: <Page lang={lang.code} /> }
+    }),
+    { path: `${lang.path === '/' ? '' : lang.path}/c`, element: <Navigate replace to={pagePath(lang.code)} /> },
+  ]),
   {
     path: '/admin',
     element: (
