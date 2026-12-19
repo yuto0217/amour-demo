@@ -3,6 +3,7 @@
  * （里山十帖の各ページの構成を参考にした。マ・メゾンC案、2026年12月15日）
  * 宿泊プランと料金・お知らせは宿の方が管理画面で変える（API から読む）。それ以外の文章は src/i18n/ の各言語のファイル
  */
+import { pointPhotos } from '../variants/shared'
 import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
@@ -10,7 +11,7 @@ import { pick } from '../booking/content'
 import { roomTypes } from '../booking/rules'
 import { usePlans } from '../booking/useContent'
 import { Address, HeadC, IndexC, JournalList, KeyTable, MapBlock, PageTitle, SiteFrame } from '../components/SiteFrame'
-import { Icon, Phrases, Reveal } from '../components/ui'
+import { Icon, Phrases, Reveal, Lines } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
 
 function frameTitle(lang: LangCode, page: SitePage) {
@@ -38,7 +39,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
               <li key={plan.id} className="grid gap-5 py-8 md:grid-cols-[1fr_16rem] md:items-center md:gap-10">
                 <div>
                   <h2 className="font-serif text-xl font-medium md:text-2xl">
-                    <Phrases text={pick(plan.name, lang)} />
+                    <Lines text={pick(plan.name, lang)} />
                   </h2>
                   {pick(plan.desc, lang) && (
                     <p className="mt-3 text-sm leading-loose text-muted-foreground">
@@ -70,7 +71,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
             )
           })}
         </ul>
-        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">※ {t.plans.note}</p>
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground"><Phrases text={`※ ${t.plans.note}`} /></p>
       </div>
     </SiteFrame>
   )
@@ -107,7 +108,7 @@ export function SightseeingPage({ lang }: { lang: LangCode }) {
                 {photos[i] && <img src={photos[i]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />}
                 <div>
                   <h3 className="font-serif text-base font-medium md:text-lg">
-                    <Phrases text={spot.name} />
+                    <Lines text={spot.name} />
                   </h3>
                   {/* 距離が分からないとき（空欄）は出さない */}
                   {spot.distance && <p className="mt-1 text-xs text-primary">{spot.distance}</p>}
@@ -155,7 +156,7 @@ export function GuidePageView({ lang }: { lang: LangCode }) {
       <PageTitle lang={lang} page="guide">
         <IndexC items={sections} />
       </PageTitle>
-      <div className="mx-auto max-w-3xl space-y-16 px-5 pb-20 md:pb-28">
+      <div className="mx-auto max-w-5xl space-y-16 px-5 pb-20 md:pb-28 [&>*]:max-w-3xl">
         {g.before.length > 0 && (
           <section id="before" className="scroll-mt-32 space-y-10">
             {g.before.map((b) => (
@@ -182,7 +183,7 @@ export function GuidePageView({ lang }: { lang: LangCode }) {
               <KeyTable rows={g.cancel.items} labelWidth="10rem" />
             </div>
           )}
-          {g.cancel.note && <p className="mt-4 text-xs leading-relaxed text-muted-foreground">※ {g.cancel.note}</p>}
+          {g.cancel.note && <p className="mt-4 text-xs leading-relaxed text-muted-foreground"><Phrases text={`※ ${g.cancel.note}`} /></p>}
         </section>
         <div className="border bg-secondary p-6 text-center">
           <p className="font-serif text-lg">{t.reserve.heading}</p>
@@ -252,7 +253,7 @@ export function FaqPage({ lang }: { lang: LangCode }) {
       <PageTitle lang={lang} page="faq">
         <IndexC items={groups.map((g, i) => ({ id: `faq-${i}`, label: g.heading, count: g.items.length }))} />
       </PageTitle>
-      <div className="mx-auto max-w-3xl space-y-16 px-5 pb-20 md:pb-28">
+      <div className="mx-auto max-w-5xl space-y-16 px-5 pb-20 md:pb-28 [&>*]:max-w-3xl">
         {groups.map((g, i) => (
           <section key={g.heading}>
             <HeadC id={`faq-${i}`} title={g.heading} />
@@ -288,10 +289,12 @@ export function FaqPage({ lang }: { lang: LangCode }) {
 /* ---------- 宿の物語（里山十帖の「十の物語」：番号つきの物語を、写真と左右交互に） ---------- */
 
 /** 物語の写真（章の順）。足りない章は写真なし */
-const storyPhotos = [P.exterior, P.welcome, P.food, P.spot1]
+
 
 export function StoryPage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
+  // 章の写真は見出しと文の言葉から選ぶ（湯→温泉、食→料理、ふもと→景色）
+  const storyPhotos = pointPhotos(t.story.chapters.map((c) => ({ title: c.title, body: c.body.join('') })))
   return (
     <SiteFrame lang={lang} page="story" {...frameTitle(lang, 'story')}>
       <PageTitle lang={lang} page="story" image={P.hero} />
@@ -305,7 +308,7 @@ export function StoryPage({ lang }: { lang: LangCode }) {
                 <div>
                   <p className="font-display text-4xl text-primary/70">{String(i + 1).padStart(2, '0')}</p>
                   <h2 className="mt-2 font-serif text-xl font-medium md:text-2xl">
-                    <Phrases text={c.title} />
+                    <Lines text={c.title} />
                   </h2>
                   {c.body.map((b) => (
                     <p key={b} className="mt-4 text-sm leading-loose text-muted-foreground">

@@ -1,13 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
 import { pick } from '../booking/content'
 import { useNews } from '../booking/useContent'
 import { contents, creatorUrl, extraPages, languages, pagePath, sitePages, type LangCode, type PageKind, type SitePage } from '../i18n'
-import { Icon, Phrases } from './ui'
+import { Icon, Phrases, Lines, InnName } from './ui'
+import { MenuButton, MenuSheet, orderC, useScrolled } from '../variants/shared'
 
 /**
  * すべてのページに共通の枠（里山十帖のサイトの構成を参考にした。マ・メゾンC案、2026年12月15日）
- *   見本の表示 → ヘッダー（宿名と地名の英字・「空室を見る」・言語の切り替え）→ その下に日本語のタブ（横にスクロール）
+ *   見本の表示 → ヘッダー（メニュー・枠で囲んだ宿名・言語。トップは写真の上に重ねる。Yuto の指示「構成はそっくりあわせて」、2026年12月17日）
  *   → ページの中身 → 日々の便り（お知らせの新しい3件）→ フッター（住所・電話・サイトマップ）→ スマホの画面下の予約ボタン
  * 里山十帖にはスマホの画面下の予約ボタンはないが、営業の約束（予約ボタンが常に見える）のため付けている
  */
@@ -29,6 +30,11 @@ export function SiteFrame({
   const other = languages.find((l) => l.code !== lang)
   const showReserve = page !== 'reserve'
   const reserve = pagePath(lang, 'reserve')
+  const [menu, setMenu] = useState(false)
+  // トップだけ、ヘッダーを大きな写真の上に重ねる
+  const overlay = page === 'home'
+  const scrolled = useScrolled(typeof window === 'undefined' ? 600 : window.innerHeight * 0.8)
+  const clear = overlay && !scrolled
 
   // ページを移ったら、一番上から表示する（#dinner のようにページ内の場所を指すときは除く）
   const { pathname, hash } = useLocation()
@@ -60,13 +66,33 @@ export function SiteFrame({
         <Phrases text={t.demo.notice} />
       </p>
 
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 md:h-18 md:px-8">
-          <Link to={pagePath(lang)} className="min-w-0 leading-tight">
-            <span className="block truncate font-serif text-base font-bold tracking-[0.12em] md:text-xl">{t.innName}</span>
-            <span className="block truncate text-[10px] tracking-[0.25em] text-muted-foreground uppercase">{t.area}</span>
+      {/*
+        ヘッダー（里山十帖のスマホの形）：左にメニュー、中央に枠で囲んだ宿名、右に言語。タブは置かない
+        トップだけ写真の上に重ねる（透明・白い文字）。写真を過ぎたら白い地で上からすべり込む
+      */}
+      <header
+        className={`z-40 ${overlay ? (scrolled ? 'header-in fixed inset-x-0 top-0' : 'absolute inset-x-0') : 'sticky top-0'} ${
+          clear ? 'on-dark bg-linear-to-b from-ink/50 to-transparent text-ink-foreground' : 'bg-background/95 text-foreground shadow-[0_1px_0_var(--color-border)] backdrop-blur'
+        }`}
+      >
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-1 md:h-20 md:px-6">
+          <MenuButton lang={lang} onClick={() => setMenu(true)} className="relative z-10" />
+          <Link
+            to={pagePath(lang)}
+            className={`absolute left-1/2 max-w-[58%] -translate-x-1/2 border px-3 py-1.5 text-center leading-tight ${clear ? 'border-ink-foreground/70' : 'border-foreground/60'}`}
+          >
+            {/* 宿名が長い宿（10字以上）は、スマホで「…」と切れないよう、字を小さくし字間を詰める */}
+            <span className={`block truncate font-serif font-bold md:text-lg md:tracking-[0.16em] ${t.innName.length >= 12 ? 'text-[12px] tracking-[0.04em]' : t.innName.length >= 10 ? 'text-[13px] tracking-[0.08em]' : 'text-[14px] tracking-[0.16em]'}`}>{t.innName}</span>
+            <span className="block truncate text-[8px] tracking-[0.2em] uppercase opacity-75">{t.area}</span>
           </Link>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="relative z-10 flex shrink-0 items-center gap-2 pr-2">
+            {other && (
+              <Link to={pagePath(other.code, page)} hrefLang={other.htmlLang} className="inline-flex h-10 items-center gap-1.5 text-xs tracking-[0.1em] whitespace-nowrap">
+                <Icon name="globe" className="size-4" />
+                <span className="md:hidden">{other.code.toUpperCase()}</span>
+                <span className="hidden md:inline">{other.label}</span>
+              </Link>
+            )}
             <Link
               to={reserve}
               className="hidden h-10 items-center gap-1.5 bg-accent px-6 text-sm font-bold whitespace-nowrap text-accent-foreground transition hover:brightness-110 md:inline-flex"
@@ -74,20 +100,18 @@ export function SiteFrame({
               <Icon name="calendar" className="size-4" />
               {t.ui.reserveCta}
             </Link>
-            {other && (
-              <Link
-                to={pagePath(other.code, page)}
-                hrefLang={other.htmlLang}
-                className="inline-flex h-10 items-center gap-1.5 border px-3 text-sm whitespace-nowrap transition hover:bg-secondary"
-              >
-                <Icon name="globe" className="size-4" />
-                {other.label}
-              </Link>
-            )}
           </div>
         </div>
-        <Tabs lang={lang} />
       </header>
+      <MenuSheet
+        lang={lang}
+        open={menu}
+        onClose={() => setMenu(false)}
+        tone="dark"
+        links={(['home', ...orderC] as const).map((p) => ({ to: pagePath(lang, p), label: p === 'home' ? t.nav.home : t.nav[p] }))}
+        reserveTo={reserve}
+        langTo={other ? pagePath(other.code, page) : undefined}
+      />
 
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
@@ -98,7 +122,7 @@ export function SiteFrame({
       <footer className="on-dark bg-ink px-5 pt-14 pb-10 text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_2fr]">
           <div>
-            <p className="font-serif text-xl tracking-[0.15em]">{t.innName}</p>
+            <p className="font-serif text-xl tracking-[0.15em]"><InnName name={t.innName} /></p>
             <p className="mt-3 text-xs leading-relaxed text-ink-foreground/70">
               <Address text={t.access.address} />
             </p>
@@ -128,17 +152,18 @@ export function SiteFrame({
 
       {/* スマホでは、どのページでも画面下に電話と「空室を見る」を出す */}
       {showReserve && (
-        <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2 bg-background/90 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border),0_-12px_32px_-16px_rgb(0_0_0/0.18)] backdrop-blur-md md:hidden">
           <a
             href={`tel:${t.reserve.phone}`}
             aria-label={t.ui.call}
-            className="flex size-12 items-center justify-center border bg-background"
+            className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 border border-foreground/15 bg-background text-[10px] tracking-[0.05em] text-foreground/80 active:bg-secondary"
           >
-            <Icon name="phone" className="size-5" />
+            <Icon name="phone" className="size-[18px]" />
+            {lang === 'ja' ? '電話' : 'Call'}
           </a>
           <Link
             to={reserve}
-            className="flex h-12 items-center justify-center gap-2 bg-accent text-sm font-bold text-accent-foreground"
+            className="flex h-12 items-center justify-center gap-2 bg-accent text-sm font-bold tracking-[0.12em] text-accent-foreground shadow-sm active:brightness-95"
           >
             <Icon name="calendar" className="size-4" />
             {t.ui.reserveCta}
@@ -149,47 +174,12 @@ export function SiteFrame({
   )
 }
 
-/** タブ（日本語の短い名前）。今のページは下線。狭い画面は横にスクロールし、今のタブが見える位置までずらす */
-function Tabs({ lang }: { lang: LangCode }) {
-  const t = contents[lang]
-  const ref = useRef<HTMLUListElement>(null)
-  const { pathname } = useLocation()
-  useEffect(() => {
-    const list = ref.current
-    const el = list?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!list || !el) return
-    if (el.offsetLeft + el.offsetWidth > list.clientWidth || el.offsetLeft < list.scrollLeft) {
-      list.scrollLeft = el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2
-    }
-  }, [pathname])
-  return (
-    <nav aria-label={t.ui.menu} className="border-t">
-      <ul ref={ref} className="no-scrollbar mx-auto flex w-fit max-w-full overflow-x-auto px-2 text-sm md:gap-2">
-        {sitePages.map((p) => (
-          <li key={p} className="shrink-0">
-            <NavLink
-              to={pagePath(lang, p)}
-              className={({ isActive }) =>
-                `flex h-11 items-center border-b-2 px-3 whitespace-nowrap transition-colors hover:text-primary ${
-                  isActive ? 'border-primary font-bold text-primary' : 'border-transparent'
-                }`
-              }
-            >
-              {t.nav[p]}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
 /** 日々の便り（里山十帖の journal の位置）。管理画面のお知らせを新しい順に3件。どのページの下にも出す */
 function JournalBand({ lang }: { lang: LangCode }) {
   const t = contents[lang]
   return (
-    <section className="border-t bg-secondary px-5 py-14 md:py-20">
-      <div className="mx-auto max-w-5xl">
+    <section className="border-t bg-secondary py-14 md:py-20">
+      <div className="mx-auto max-w-5xl px-5">
         <HeadC title={t.nav.news} />
         <p className="mt-4 text-sm leading-loose text-muted-foreground">
           <Phrases text={t.news.lead} />
@@ -231,7 +221,7 @@ export function JournalList({ lang, limit, full = false }: { lang: LangCode; lim
           <div>
             {full ? (
               <h2 className="font-serif text-lg font-medium">
-                <Phrases text={pick(n.title, lang)} />
+                <Lines text={pick(n.title, lang)} />
               </h2>
             ) : (
               <Link to={`${pagePath(lang, 'news')}#news-${n.id}`} className="font-serif text-base font-medium hover:text-primary">
@@ -277,8 +267,9 @@ export function PageTitle({
           style={{ objectPosition: position }}
         />
       )}
-      <section className="px-5 pt-10 pb-10 md:pt-16 md:pb-14">
-        <div className="mx-auto max-w-5xl">
+      <section className="pt-10 pb-10 md:pt-16 md:pb-14">
+        {/* 下の本文（max-w-5xl px-5）と左の端をそろえる */}
+        <div className="mx-auto max-w-5xl px-5">
           <p className="text-xs text-muted-foreground">
             <Link to={pagePath(lang)} className="hover:text-primary">
               TOP
@@ -287,8 +278,8 @@ export function PageTitle({
             {title}
           </p>
           {/* 英語の大きな見出し（Dining など）は出さない（Yuto の指示、2026年12月15日） */}
-          <h1 className="mt-6 font-serif text-3xl font-medium tracking-[0.12em] text-primary md:text-5xl">
-            <Phrases text={title} />
+          <h1 className="hero-in mt-6 font-serif text-[30px] tracking-[0.16em] text-primary [--d:0ms] md:text-5xl">
+            <Lines text={title} />
           </h1>
           {lead && (
             <p className="mt-6 max-w-3xl text-sm leading-loose text-muted-foreground md:text-base">
@@ -306,8 +297,8 @@ export function PageTitle({
 export function HeadC({ title, id, as: Tag = 'h2' }: { title: string; id?: string; as?: 'h2' | 'h3' }) {
   return (
     <div id={id} className="scroll-mt-32">
-      <Tag className={`font-serif font-medium tracking-[0.06em] ${Tag === 'h2' ? 'text-xl md:text-3xl' : 'text-lg md:text-xl'}`}>
-        <Phrases text={title} />
+      <Tag className={`font-serif tracking-[0.1em] ${Tag === 'h2' ? 'text-[22px] md:text-3xl' : 'text-lg md:text-xl'}`}>
+        <Lines text={title} />
       </Tag>
     </div>
   )
@@ -321,9 +312,9 @@ export function IndexC({ items }: { items: { id: string; label: string; count?: 
         <li key={i.id}>
           <a
             href={`#${i.id}`}
-            className="inline-flex h-10 items-center gap-1.5 border bg-background px-4 text-sm transition hover:border-primary hover:text-primary"
+            className="inline-flex min-h-10 items-center gap-1.5 border bg-background px-4 py-2 text-sm transition hover:border-primary hover:text-primary"
           >
-            {i.label}
+            <Phrases text={i.label} />
             {i.count != null && <span className="text-xs text-muted-foreground">({i.count})</span>}
             <Icon name="chevronDown" className="size-3.5 text-muted-foreground" />
           </a>
@@ -338,7 +329,7 @@ export function More({ to, children }: { to: string; children: string }) {
   return (
     <Link
       to={to}
-      className="mt-5 inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary transition hover:gap-2.5"
+      className="mt-6 inline-flex h-11 items-center gap-2 border-b border-primary/60 text-sm tracking-[0.1em] text-primary transition-all hover:gap-3.5 hover:border-primary"
     >
       {children}
       <Icon name="arrowRight" className="size-4" />
@@ -403,7 +394,7 @@ export function MapBlock({ lang, className = 'aspect-[4/3]' }: { lang: LangCode;
         className="mt-3 inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4"
       >
         <Icon name="mapPin" className="size-4" />
-        Google Map
+        {lang === 'ja' ? 'Google マップで開く' : 'Open in Google Maps'}
       </a>
     </div>
   )

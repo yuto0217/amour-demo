@@ -28,6 +28,8 @@ type PhotoSet = {
   meal1: string
   meal2: string
   food: string
+  /** お食事のページの「お料理の例」の写真。省けば food。food が料理の写真でない宿は null にして写真を出さない */
+  dish?: string | null
   meadow: string
   spot1: string
   spot2: string

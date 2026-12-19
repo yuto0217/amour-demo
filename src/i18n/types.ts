@@ -166,8 +166,37 @@ export interface Content {
    * どれも公開情報で確かめた事実だけで書く。誇張しない
    */
   variants: {
-    a: { hero: string[]; concept: string; points: { title: string; body: string }[] }
-    b: { hero: string; intro: string; closing: string }
+    /**
+     * A案（星のや）の言葉（星のやの置き方：トップは「ひとこと＋1文」、特長3つは見出しだけ、客室は「ひとこと＋1文」と部屋ごとに1文、基本情報は短い値）
+     * points の body は A案のトップには出さない（星のやの特長は見出しだけ）。
+     * roomsCatch・roomsLead：客室の区切りのひとことと説明。roomText：部屋のカードの1文（部屋が1つの宿）。info：基本情報（項目と短い値）
+     * （省くと C案と同じ文を使う）
+     */
+    a: {
+      hero: string[]
+      concept: string
+      points: { title: string; body: string }[]
+      roomsCatch?: string
+      roomsLead?: string
+      roomText?: string
+      info?: { label: string; value: string }[]
+    }
+    /**
+     * B案（アマン）の言葉。roomText：客室の説明。articles：トップの記事（宿泊プラン・お食事・温泉／館内・過ごし方）の題と文
+     * （省くと C案と同じ文を使う）
+     */
+    b: {
+      hero: string
+      intro: string
+      closing: string
+      roomText?: string
+      /** 締めの見出しと、短い段落（アマンの「東京の中心に佇む、サンクチュアリ」と4つの段落の位置） */
+      closingTitle?: string
+      closingBody?: string[]
+      articles?: Partial<Record<'plans' | 'cuisine' | 'onsen' | 'facilities' | 'sightseeing', { title: string; text: string }>>
+    }
+    /** C案（里山十帖）のトップのカードのひとこと（里山十帖の短い一文の形）。省くと home.cards */
+    c?: { cards?: Partial<Record<SitePage | 'news', string>> }
   }
   /** お知らせ（トップページの欄と、/news の一覧ページ） */
   news: {

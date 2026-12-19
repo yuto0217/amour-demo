@@ -4,12 +4,13 @@
  * 中身は「小さな英語のラベル＋日本語の見出し」（HeadC）の区切りを縦に並べる
  * 文章は src/i18n/ の各言語のファイル。写真は AI で生成したイメージ（本物が届いたら差し替える）
  */
+import { pointPhotos } from '../variants/shared'
 import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { fill, formatYen } from '../booking/client'
 import { usePlans } from '../booking/useContent'
 import { HeadC, IndexC, KeyTable, More, PageTitle, SiteFrame } from '../components/SiteFrame'
-import { Icon, Phrases, Reveal } from '../components/ui'
+import { Icon, Phrases, Reveal, Lines } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
 
 function frameTitle(lang: LangCode, page: SitePage) {
@@ -25,6 +26,7 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
   const ja = lang === 'ja'
   // 食事の写真は前から meal1 だけ（meal2 はページの上の写真）。2つ目の食事からは文章だけ
   const mealPhotos = [P.meal1]
+  const dish = P.dish === undefined ? P.food : P.dish
   return (
     <SiteFrame lang={lang} page="cuisine" {...frameTitle(lang, 'cuisine')}>
       <PageTitle lang={lang} page="cuisine" image={P.meal2}>
@@ -74,8 +76,8 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
         ))}
 
         {/* 食材（里山十帖の「食材」の位置） */}
-        <section className="grid gap-8 md:grid-cols-2 md:gap-14">
-          <img src={P.food} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover md:order-2" />
+        <section className={dish ? 'grid gap-8 md:grid-cols-2 md:gap-14' : ''}>
+          {dish && <img src={dish} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover md:order-2" />}
           <div>
             <HeadC id="ingredients" title={c.menu.heading} />
             <ul className="mt-6 divide-y border-y">
@@ -85,7 +87,7 @@ export function CuisinePage({ lang }: { lang: LangCode }) {
                 </li>
               ))}
             </ul>
-            {c.menu.note && <p className="mt-3 text-xs text-muted-foreground">※ {c.menu.note}</p>}
+            {c.menu.note && <p className="mt-3 text-xs text-muted-foreground"><Phrases text={`※ ${c.menu.note}`} /></p>}
           </div>
         </section>
 
@@ -141,7 +143,7 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
               <div className="mt-8 grid gap-10 md:grid-cols-[1fr_22rem] md:gap-14">
                 <div>
                   <h2 className="font-serif text-2xl font-medium md:text-3xl">
-                    <Phrases text={room.name} />
+                    <Lines text={room.name} />
                   </h2>
                   <p className="mt-4 text-sm leading-loose text-muted-foreground md:text-base">
                     <Phrases text={room.text} />
@@ -197,8 +199,8 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
 export function FacilitiesPage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
   const f = t.facilities
-  // 写真は前から2つ（lounge・meal2）。3つ目からは文章だけ
-  const photos = [P.lounge, P.meal2]
+  // 写真は前から2つ。名前と文の言葉から選ぶ（湯→温泉、食→料理、ラウンジ→館内）。3つ目からは文章だけ
+  const photos = pointPhotos(f.items.slice(0, 2).map((x) => ({ title: x.name, body: x.text })))
   return (
     <SiteFrame lang={lang} page="facilities" {...frameTitle(lang, 'facilities')}>
       <PageTitle lang={lang} page="facilities">
@@ -239,9 +241,11 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
   const o = t.onsen
   if (!o) return null
   const photos = [P.bath1, P.bath2].filter((p): p is string => Boolean(p))
+  // ページの上の写真は、お風呂ごとの写真で使わない写真だけ（同じ写真が上と下で続かないように）。余りがなければ写真を出さない
+  const topPhoto = photos.length > o.baths.length ? photos[photos.length - 1] : undefined
   return (
     <SiteFrame lang={lang} page="onsen" {...frameTitle(lang, 'onsen')}>
-      <PageTitle lang={lang} page="onsen" image={photos[0]}>
+      <PageTitle lang={lang} page="onsen" image={topPhoto}>
         <IndexC
           items={[
             ...o.baths.map((b, i) => ({ id: `bath-${i}`, label: b.name })),
@@ -252,7 +256,8 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
       </PageTitle>
       <div className="mx-auto max-w-5xl space-y-20 px-5 pb-20 md:space-y-28 md:pb-28">
         {o.baths.map((bath, i) => {
-          const img = photos.length ? photos[i % photos.length] : undefined
+          // 写真が浴場の数より少ないときは、同じ写真をくり返さず、写真のない浴場にする（内湯に露天の写真が出ないように）
+          const img = photos[i]
           return (
             <section key={bath.name} className={`grid gap-8 ${img ? 'md:grid-cols-2 md:gap-14' : ''}`}>
               {img && <img src={img} alt="" loading="lazy" className={`aspect-[4/3] w-full object-cover ${i % 2 ? 'md:order-2' : ''}`} />}
@@ -275,7 +280,7 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
           <div className="mt-6">
             <KeyTable rows={o.spring.items} />
           </div>
-          {o.spring.note && <p className="mt-3 text-xs text-muted-foreground">※ {o.spring.note}</p>}
+          {o.spring.note && <p className="mt-3 text-xs text-muted-foreground"><Phrases text={`※ ${o.spring.note}`} /></p>}
         </section>
         <section>
           <HeadC id="manners" title={o.rules.heading} />

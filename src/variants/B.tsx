@@ -1,90 +1,117 @@
 /**
  * B案（/b）：アマン東京の公式サイトの構造を参考にした案（構造だけ。色・書体・文章・写真は写さない）
- *   大きな写真と広い余白、短く静かな文。区切りはどれも「写真 → 小さな分類 → 名前 → 1〜2文 → くわしく／空室を確認」の同じ型
- *   どのページも最後に同じ連絡先の帯（住所・電話・空室を確認）
+ *   スマホのトップの並びをアマン東京にそろえた（Yuto の指示「構成はそっくりあわせて」、2026年12月17日）
+ *   温かい白の地。ヘッダー：メニュー・中央に宿名・言語。タブは置かない
+ *   トップ：余白をとった写真 → 地名・宿名・紹介 → 大きさの違う写真の帯 → 客室（矢印で送る）→ 全ての客室を見る・宿泊予約
+ *     → 少し濃い地に正方形の写真の記事（お食事・温泉）→ さらに濃い地の幅の広い記事（過ごし方）→ アクセス → 締めの写真と言葉・ご予約はこちら
+ *   フッター：連絡先（住所・電話・ご予約・マップへ）。スマホの画面下：幅いっぱいの「宿泊予約」
  *   英語の見出し・ラベルは日本語のページには出さない（Yuto の指示、2026年12月15日）
  * 中身は C案（/）と同じ src/i18n/。B案だけの言葉は Content の variants.b
  */
-import { useRef, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { Address, KeyTable, MapBlock } from '../components/SiteFrame'
-import { Icon, Phrases, Reveal } from '../components/ui'
-import { contents, creatorUrl, type LangCode, type SitePage } from '../i18n'
+import { Icon, Phrases, Photo, Reveal, Lines, InnName } from '../components/ui'
+import { contents, creatorUrl, languages, sitePages, type LangCode, type SitePage } from '../i18n'
 import { ReservePage } from '../ReservePage'
-import { allPhotos, DemoNotice, heroB, LangLink, MobileBar, navName, pagePhotos, pagesB, roomPhotos, usePageSetup, variantPath, w } from './shared'
+import { allPhotos, DemoNotice, heroB, LangLink, MenuButton, MenuSheet, MobileBar, navName, pagePhotos, pagesB, pointPhotos, roomPhotos, usePageSetup, variantPath, w } from './shared'
 
 const to = (lang: LangCode, page?: SitePage | 'reserve', hash?: string) => variantPath(lang, 'b', page, hash)
 
 /* ================= 枠 ================= */
 
-/** overlay：トップだけ、ヘッダーを写真の上に重ねる（白い文字） */
-function FrameB({ lang, page, title, overlay, children }: { lang: LangCode; page?: SitePage | 'reserve'; title?: string; overlay?: boolean; children: ReactNode }) {
+/**
+ * 枠（アマン東京のスマホの形）：温かい白の地。ヘッダーは左にメニュー、中央に宿名、右に言語。タブは置かない
+ * フッターは連絡先（住所・電話・ご予約・マップへ）、画面下は幅いっぱいの「宿泊予約」
+ */
+function FrameB({ lang, page, title, children }: { lang: LangCode; page?: SitePage | 'reserve'; title?: string; overlay?: boolean; children: ReactNode }) {
   usePageSetup(lang)
   const t = contents[lang]
+  const [menu, setMenu] = useState(false)
+  const other = languages.find((l) => l.code !== lang)
   return (
-    <div className={page === 'reserve' ? '' : 'pb-20 md:pb-0'}>
+    <div className={`theme-b ${page === 'reserve' ? '' : 'pb-14 md:pb-0'}`}>
       <title>{`${title ? `${title}｜` : ''}${t.innName}（B案）`}</title>
       <meta name="description" content={t.meta.description} />
       <DemoNotice lang={lang} />
-      <header
-        className={
-          overlay
-            ? 'on-dark absolute inset-x-0 z-40 bg-linear-to-b from-ink/55 to-transparent text-ink-foreground'
-            : 'sticky top-0 z-40 bg-background/95 backdrop-blur'
-        }
-      >
-        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 md:px-8">
-          <LangLink lang={lang} v="b" page={page} short className="inline-flex h-10 items-center gap-1.5 text-xs tracking-[0.12em]" />
-          {!overlay && (
-            <Link to={to(lang)} className="absolute left-1/2 max-w-[56%] -translate-x-1/2 truncate text-center font-serif text-[15px] tracking-[0.2em] md:text-xl">
-              {t.innName}
-            </Link>
-          )}
-          <Link
-            to={to(lang, 'reserve')}
-            className="hidden h-10 items-center bg-accent px-6 text-xs tracking-[0.2em] text-accent-foreground transition hover:brightness-110 md:inline-flex"
-          >
-            {t.ui.reserveCta}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md">
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-1 md:h-20 md:px-6">
+          <MenuButton lang={lang} onClick={() => setMenu(true)} className="relative z-10" />
+          <Link to={to(lang)} className={`absolute left-1/2 max-w-[60%] -translate-x-1/2 truncate text-center font-serif md:text-xl md:tracking-[0.3em] ${t.innName.length >= 12 ? 'text-[13px] tracking-[0.06em]' : t.innName.length >= 9 ? 'text-[14px] tracking-[0.12em]' : 'text-[17px] tracking-[0.3em]'}`}>
+            {t.innName}
           </Link>
-          <span className="w-10 md:hidden" aria-hidden="true" />
+          <div className="relative z-10 flex items-center gap-3 pr-2">
+            <LangLink lang={lang} v="b" page={page} short className="inline-flex h-10 items-center gap-1.5 text-xs tracking-[0.12em]" />
+            <Link
+              to={to(lang, 'reserve')}
+              className="hidden h-10 items-center bg-foreground px-6 text-xs tracking-[0.24em] text-background transition hover:opacity-85 md:inline-flex"
+            >
+              {w(lang, 'reserveB')}
+            </Link>
+          </div>
         </div>
-        <nav aria-label={t.ui.menu} className={overlay ? 'border-y border-ink-foreground/25' : 'border-y'}>
-          <ul className="no-scrollbar mx-auto flex w-fit max-w-full overflow-x-auto px-2 text-[13px] tracking-[0.1em] md:gap-4">
-            {pagesB.map((p) => (
-              <li key={p} className="shrink-0">
-                <NavLink
-                  to={to(lang, p)}
-                  className={({ isActive }) =>
-                    `flex h-11 items-center border-b px-3 whitespace-nowrap transition-colors ${overlay ? 'border-transparent text-ink-foreground/90' : isActive ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`
-                  }
-                >
-                  {navName(lang, 'b', p)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
+      <MenuSheet
+        lang={lang}
+        open={menu}
+        onClose={() => setMenu(false)}
+        links={[{ to: to(lang), label: w(lang, 'home') }, ...pagesB.map((p) => ({ to: to(lang, p), label: navName(lang, 'b', p) }))]}
+        reserveTo={to(lang, 'reserve')}
+        langTo={other ? variantPath(other.code, 'b', page) : undefined}
+      />
 
       <main id="main">{children}</main>
 
-      {page !== 'reserve' && <ContactBand lang={lang} />}
-
-      <footer className="on-dark bg-ink px-5 pt-12 pb-10 text-ink-foreground">
-        <div className="mx-auto max-w-6xl text-center">
-          <p className="font-serif text-lg tracking-[0.3em]">{t.innName}</p>
-          <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-xs tracking-[0.1em]">
+      {/* フッター：宿名と連絡先（住所・電話・ご予約・マップへ）、メニュー */}
+      <footer className="tone-3 px-6 pt-16 pb-10">
+        <div className="mx-auto max-w-5xl text-center">
+          <p className="font-serif text-lg tracking-[0.3em]"><InnName name={t.innName} /></p>
+          <dl className="mx-auto mt-10 max-w-sm space-y-6 text-sm leading-relaxed">
+            <div>
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground">{w(lang, 'address')}</dt>
+              <dd className="mt-1.5">
+                <Address text={t.access.address} />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground">{w(lang, 'phone')}</dt>
+              <dd className="mt-1.5">
+                <a href={`tel:${t.reserve.phone}`} className="underline underline-offset-4">
+                  {t.reserve.phone}
+                </a>
+                {t.reserve.hours && <span className="mt-1 block text-xs text-muted-foreground">{t.reserve.hours}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs tracking-[0.2em] text-muted-foreground">{w(lang, 'reserveB')}</dt>
+              <dd className="mt-1.5">
+                <Link to={to(lang, 'reserve')} className="underline underline-offset-4">
+                  {t.ui.reserveCta}
+                </Link>
+              </dd>
+            </div>
+          </dl>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.access.mapQuery)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-8 inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
+          >
+            <Icon name="mapPin" className="size-4" />
+            {w(lang, 'mapLink')}
+          </a>
+          <ul className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 border-t pt-8 text-xs tracking-[0.1em]">
             {pagesB.map((p) => (
               <li key={p}>
-                <Link to={to(lang, p)} className="text-ink-foreground/75 hover:text-ink-foreground">
+                <Link to={to(lang, p)} className="text-foreground/75 hover:text-foreground">
                   {navName(lang, 'b', p)}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-col gap-2 border-t border-ink-foreground/15 pt-6 text-xs text-ink-foreground/60 sm:flex-row sm:justify-between">
-            <a href={creatorUrl} className="underline underline-offset-2 hover:text-ink-foreground">
+          <div className="mt-10 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+            <a href={creatorUrl} className="underline underline-offset-2 hover:text-foreground">
               {t.footer.credit}
             </a>
             <p>© 2026 {t.innName}</p>
@@ -97,50 +124,22 @@ function FrameB({ lang, page, title, overlay, children }: { lang: LangCode; page
   )
 }
 
-/** どのページの最後にも出す連絡先の帯 */
-function ContactBand({ lang }: { lang: LangCode }) {
-  const t = contents[lang]
-  return (
-    <section className="border-t px-5 py-16 md:py-20">
-      <div className="mx-auto max-w-5xl text-center">
-        <h2 className="font-serif text-xl tracking-[0.2em] md:text-2xl">{t.innName}</h2>
-        <div className="mt-10 grid gap-8 text-sm leading-relaxed md:grid-cols-2">
-          <div>
-            <p className="text-xs tracking-[0.2em] text-muted-foreground">{w(lang, 'address')}</p>
-            <p className="mt-3">
-              <Address text={t.access.address} />
-            </p>
-            <Link to={to(lang, 'access')} className="mt-3 inline-block underline underline-offset-4">
-              {w(lang, 'directions')}
-            </Link>
-          </div>
-          <div>
-            <p className="text-xs tracking-[0.2em] text-muted-foreground">{w(lang, 'phone')}</p>
-            <a href={`tel:${t.reserve.phone}`} className="mt-3 block">
-              TEL {t.reserve.phone}
-            </a>
-            {t.reserve.hours && <p className="mt-1 text-xs text-muted-foreground">{t.reserve.hours}</p>}
-          </div>
-        </div>
-        <p className="mt-10">
-          <CheckB lang={lang} />
-        </p>
-      </div>
-    </section>
-  )
-}
-
 /** ページの上：画面いっぱいの写真 → ページ名 → 短い紹介 */
 function TitleB({ lang, page, image }: { lang: LangCode; page: SitePage; image?: string }) {
   const lead = contents[lang].pages[page].lead
   return (
     <>
-      {image && <img src={image} alt="" fetchPriority="high" className="h-[46svh] w-full object-cover md:h-[66svh]" />}
-      <section className="px-5 pt-14 pb-6 text-center md:pt-20">
-        <h1 className="font-serif text-2xl font-medium tracking-[0.15em] md:text-4xl">{navName(lang, 'b', page)}</h1>
+      {image && (
+        <div className="relative h-[46svh] overflow-hidden md:h-[66svh]">
+          <img src={image} alt="" fetchPriority="high" className="slow-zoom size-full object-cover" />
+        </div>
+      )}
+      <section className="px-5 pt-16 pb-6 text-center md:pt-24">
+        <h1 className="hero-in font-serif text-[26px] tracking-[0.24em] [--d:100ms] md:text-4xl"><Lines text={navName(lang, 'b', page)} /></h1>
+        <span aria-hidden="true" className="mx-auto mt-7 block h-px w-10 bg-foreground/30" />
         {lead && (
-          <p className="mx-auto mt-8 max-w-2xl text-sm leading-loose text-muted-foreground md:text-base">
-            <Phrases text={lead} />
+          <p className="hero-in mx-auto mt-7 max-w-2xl font-serif text-[15px] leading-[2.2] text-muted-foreground [--d:400ms] md:text-base">
+            <Lines text={lead} />
           </p>
         )}
       </section>
@@ -152,159 +151,252 @@ function TitleB({ lang, page, image }: { lang: LangCode; page: SitePage; image?:
 function LabelB({ label, children, as: Tag = 'h2' }: { label?: string; children: string; as?: 'h2' | 'h3' }) {
   return (
     <div>
-      {label && <p className="mb-3 text-xs tracking-[0.25em] text-primary">{label}</p>}
-      <Tag className="font-serif text-2xl leading-relaxed font-medium tracking-[0.05em] md:text-3xl">
-        <Phrases text={children} />
+      {label && (
+        <p className="mb-4 flex items-center gap-3 text-xs tracking-[0.25em] text-primary">
+          <span aria-hidden="true" className="block h-px w-6 bg-current" />
+          {label}
+        </p>
+      )}
+      <Tag className="font-serif text-[23px] leading-relaxed tracking-[0.1em] md:text-3xl">
+        <Lines text={children} />
       </Tag>
     </div>
   )
 }
 
-function MoreB({ to: href, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link to={href} className="inline-flex h-11 items-center gap-2 border-b border-foreground text-sm tracking-[0.08em] transition hover:gap-3">
-      {children}
-      <Icon name="arrowRight" className="size-3.5" />
-    </Link>
-  )
-}
-
 function CheckB({ lang }: { lang: LangCode }) {
   return (
-    <Link to={to(lang, 'reserve')} className="inline-flex h-12 items-center bg-accent px-9 text-sm tracking-[0.15em] text-accent-foreground transition hover:brightness-110">
+    <Link to={to(lang, 'reserve')} className="inline-flex h-12 items-center bg-accent px-10 text-sm tracking-[0.2em] text-accent-foreground transition hover:brightness-110">
       {w(lang, 'check')}
     </Link>
   )
 }
 
-/** 写真と文を並べる区切り（写真は左右交互） */
+/** 写真と文を並べる区切り（写真は左右交互。スマホは写真を画面の端まで広げる） */
 function FeatureB({ img, flip, children }: { img?: string; flip?: boolean; children: ReactNode }) {
   return (
-    <Reveal>
-      <article className="grid items-center gap-8 md:grid-cols-[3fr_2fr] md:gap-16">
-        {img && <img src={img} alt="" loading="lazy" className={`aspect-[4/3] w-full object-cover md:aspect-[3/2] ${flip ? 'md:order-2' : ''}`} />}
-        <div className={img ? '' : 'md:col-span-2'}>{children}</div>
-      </article>
-    </Reveal>
+    <article className="grid items-center gap-9 md:grid-cols-[3fr_2fr] md:gap-20">
+      {img && <Photo src={img} className={`-mx-5 aspect-[4/5] md:mx-0 md:aspect-[3/2] ${flip ? 'md:order-2' : ''}`} />}
+      <Reveal className={img ? 'pt-1 md:pt-0' : 'md:col-span-2'}>{children}</Reveal>
+    </article>
   )
 }
 
 /* ================= トップ ================= */
 
+/** 下線のリンク（アマンの「全ての客室を見る」「詳細はこちら」の形） */
+function UnderLink({ to: href, children, className = '' }: { to: string; children: ReactNode; className?: string }) {
+  return (
+    <Link to={href} className={`inline-block border-b border-foreground/70 pb-1 text-[13px] tracking-[0.16em] transition hover:border-foreground/30 ${className}`}>
+      {children}
+    </Link>
+  )
+}
+
+/** 小さな分類（アマンの見出しの上の小さな文字） */
+function Small({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <p className={`text-[11px] tracking-[0.28em] text-muted-foreground ${className}`}>{children}</p>
+}
+
 export function HomeB({ lang }: { lang: LangCode }) {
   const t = contents[lang]
   const b = t.variants.b
-  const strip = useRef<HTMLUListElement>(null)
-  const features = pagesB.filter((p) => p !== 'rooms' && p !== 'access')
-  const scroll = (dir: number) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.8, behavior: 'smooth' })
+  // お食事と、温泉（温泉のない宿は館内）
+  const features = (['cuisine', sitePages.includes('onsen') ? 'onsen' : 'facilities'] as const).filter((p) => sitePages.includes(p))
+  const featureLabel: Partial<Record<SitePage, string>> = { cuisine: w(lang, 'dining'), onsen: t.nav.onsen, facilities: t.nav.facilities }
+  const wide = pagesB.includes('sightseeing') ? 'sightseeing' : undefined
+  const [room, setRoom] = useState(0)
+  const roomList = t.rooms.items.slice(0, 3)
+  // 客室：部屋が1つの宿は、その部屋の写真を送る
+  const slides = roomList.length > 1 ? roomList.map((_, i) => ({ i, img: roomPhotos[i] ?? roomPhotos[0] })) : roomPhotos.filter(Boolean).map((img) => ({ i: 0, img }))
+  const cur = slides[room % slides.length]!
+  const r = roomList[cur.i]!
+  const featureTitle = (p: SitePage) => (p === 'cuisine' ? t.cuisine.meals[0]?.name : p === 'onsen' ? t.onsen?.baths[0]?.name : t.facilities.items[0]?.name) ?? t.pages[p].title
+  const featurePhoto: Partial<Record<SitePage, string>> = { cuisine: P.meal1, onsen: P.bath2 ?? P.bath1, facilities: P.lounge }
+  // 写真の帯：大きさを変えて並べる（アマンのトップの写真の帯）
+  const strip = allPhotos.filter((x) => x !== heroB && x !== P.hero).slice(0, 7)
+  const sizes = ['w-[72%] aspect-[3/4]', 'w-[56%] aspect-square self-end', 'w-[80%] aspect-[4/3]', 'w-[60%] aspect-[3/4] self-center']
 
   return (
-    <FrameB lang={lang} overlay>
-      {/* 画面いっぱいの写真に、宿名と1行の言葉（ヘッダーは写真の上に重ねる） */}
-      <section className="relative isolate h-[calc(100svh-5.5rem)] min-h-[28rem] overflow-hidden md:h-[calc(100svh-2.5rem)]">
-        <img src={heroB} alt="" fetchPriority="high" className="slow-zoom absolute inset-0 -z-10 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-ink/35" />
-        <div className="on-dark flex h-full flex-col items-center justify-center px-5 pt-16 text-center text-ink-foreground">
-          <h1
-            className="font-serif font-normal tracking-[0.25em] whitespace-nowrap md:text-5xl!"
-            style={{ fontSize: `min(1.9rem, calc((100vw - 2.5rem) / ${(t.innName.length * 1.25).toFixed(2)}))` }}
-          >
-            {t.innName}
-          </h1>
-          <span aria-hidden="true" className="my-6 block h-10 w-px bg-ink-foreground/70" />
-          <p className="font-serif text-[min(1.05rem,4.4vw)] tracking-[0.25em] md:text-xl">{b.hero}</p>
+    <FrameB lang={lang}>
+      {/* 1. 左右に余白をとった写真 → 地名 → 宿名 → 紹介の文 */}
+      <section className="px-4 pt-1 md:px-10">
+        <div className="relative mx-auto aspect-[4/5] max-w-6xl overflow-hidden md:aspect-[16/8]">
+          <img src={heroB} alt="" fetchPriority="high" className="slow-zoom absolute inset-0 size-full object-cover" />
         </div>
       </section>
-
-      {/* 宿名と紹介 */}
-      <section className="px-5 py-24 md:py-36">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="text-sm leading-[2.2] text-muted-foreground md:text-base md:leading-[2.2]">
-            <Phrases text={b.intro} />
-          </p>
-        </Reveal>
+      <section className="px-7 pt-14 pb-20 text-center md:pt-20 md:pb-28">
+        <Small className="hero-in [--d:200ms]">{t.home.location.heading}</Small>
+        <h1 className="hero-in mt-4 font-serif text-[26px] tracking-[0.24em] [--d:400ms] md:text-4xl"><InnName name={t.innName} /></h1>
+        <p className="hero-in mx-auto mt-8 max-w-xl text-sm leading-[2.2] text-foreground/80 [--d:700ms]">
+          <Lines text={b.intro} />
+        </p>
       </section>
 
-      {/* 写真の帯（横にスワイプ） */}
-      <section className="pb-24 md:pb-36">
-        <ul ref={strip} className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:gap-5 md:px-10">
-          {allPhotos.map((src) => (
-            <li key={src} className="w-[82%] shrink-0 snap-center md:w-[42%]">
-              <img src={src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+      {/* 2. 大きさの違う写真の帯（横にスワイプ） */}
+      <section className="pb-24 md:pb-32">
+        <ul className="no-scrollbar flex items-start gap-3 overflow-x-auto px-4 md:gap-5 md:px-10">
+          {strip.map((src, i) => (
+            <li key={src} className={`flex shrink-0 md:w-[30%]! ${sizes[i % sizes.length]}`}>
+              <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
             </li>
           ))}
         </ul>
-        <div className="mt-6 flex justify-center gap-4">
-          <button type="button" onClick={() => scroll(-1)} aria-label={w(lang, 'prev')} className="flex size-11 items-center justify-center border">
-            <Icon name="arrowRight" className="size-4 rotate-180" />
-          </button>
-          <button type="button" onClick={() => scroll(1)} aria-label={w(lang, 'next')} className="flex size-11 items-center justify-center border">
-            <Icon name="arrowRight" className="size-4" />
-          </button>
-        </div>
       </section>
 
-      {/* 客室 */}
-      <section className="border-t px-5 py-24 md:py-32">
-        <div className="mx-auto max-w-6xl space-y-20 md:space-y-28">
-          {t.rooms.items.slice(0, 3).map((r, i) => (
-            <FeatureB key={r.name} img={roomPhotos[i]} flip={i % 2 === 1}>
-              <LabelB label={w(lang, 'room')}>{r.name}</LabelB>
-              <p className="mt-5 text-sm leading-loose text-muted-foreground">
-                <Phrases text={r.text} />
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <CheckB lang={lang} />
-                <MoreB to={to(lang, 'rooms')}>{t.ui.more}</MoreB>
-              </div>
-            </FeatureB>
-          ))}
-        </div>
-      </section>
-
-      {/* 特集（お食事・温泉・過ごし方・ストーリー） */}
-      <section className="border-t px-5 py-24 md:py-32">
-        <div className="mx-auto max-w-6xl space-y-20 md:space-y-28">
-          {features.map((p, i) => (
-            <FeatureB key={p} img={pagePhotos[p]} flip={i % 2 === 0}>
-              <LabelB>{navName(lang, 'b', p)}</LabelB>
-              <p className="mt-5 text-sm leading-loose text-muted-foreground">
-                <Phrases text={t.home.cards[p] ?? t.pages[p].lead} />
-              </p>
-              <div className="mt-8">
-                <MoreB to={to(lang, p)}>{t.ui.more}</MoreB>
-              </div>
-            </FeatureB>
-          ))}
-        </div>
-      </section>
-
-      {/* アクセス */}
-      <section className="border-t px-5 py-24 md:py-32">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[3fr_2fr] md:gap-16">
-          <MapBlock lang={lang} className="aspect-[4/3]" />
+      {/* 3. 客室：写真の下の右に前・次の矢印 → 小さな分類 → 名前 → 文 → 全ての客室を見る・宿泊予約 */}
+      <section className="px-4 pb-24 md:px-10 md:pb-32">
+        <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[3fr_2fr] md:items-center md:gap-16">
           <div>
-            <LabelB label={navName(lang, 'b', 'access')}>{t.home.location.heading}</LabelB>
-            <p className="mt-5 text-sm leading-loose text-muted-foreground">
-              <Address text={t.access.address} />
-            </p>
-            <div className="mt-6">
-              <KeyTable rows={t.home.location.rows} labelWidth="12rem" />
+            <div className="relative aspect-[5/4] overflow-hidden">
+              <img key={cur.img} src={cur.img} alt="" loading="lazy" className="hero-in absolute inset-0 size-full object-cover [--d:0ms] [animation-duration:900ms]" />
             </div>
+            {slides.length > 1 && (
+              <div className="mt-3 flex items-center justify-end gap-1">
+                <span className="mr-3 font-display text-sm tracking-[0.2em] text-muted-foreground">
+                  {(room % slides.length) + 1} / {slides.length}
+                </span>
+                <button type="button" onClick={() => setRoom((x) => (x - 1 + slides.length) % slides.length)} aria-label={w(lang, 'prev')} className="flex size-11 items-center justify-center">
+                  <Icon name="chevronLeft" className="size-5" />
+                </button>
+                <button type="button" onClick={() => setRoom((x) => (x + 1) % slides.length)} aria-label={w(lang, 'next')} className="flex size-11 items-center justify-center">
+                  <Icon name="chevronRight" className="size-5" />
+                </button>
+              </div>
+            )}
           </div>
+          <Reveal className="px-3 md:px-0">
+            <Small>{t.nav.rooms}</Small>
+            <h2 className="mt-3 font-serif text-[22px] leading-relaxed tracking-[0.12em] md:text-3xl">
+              <Lines text={r.name} />
+            </h2>
+            <p className="mt-5 text-sm leading-[2.1] text-foreground/80">
+              <Phrases text={(roomList.length === 1 && b.roomText) || r.text} />
+            </p>
+            <UnderLink to={to(lang, 'rooms')} className="mt-6">
+              {w(lang, 'moreB')}
+            </UnderLink>
+          </Reveal>
+        </div>
+        <div className="mt-14 flex flex-col items-center gap-7">
+          <UnderLink to={to(lang, 'rooms')}>{w(lang, 'roomsAllB')}</UnderLink>
+          <UnderLink to={to(lang, 'reserve')}>{w(lang, 'reserveB')}</UnderLink>
         </div>
       </section>
 
-      {/* 締めの言葉 */}
-      <section className="border-t bg-secondary px-5 py-24 text-center md:py-32">
-        <Reveal className="mx-auto max-w-2xl">
-          <p className="font-serif text-lg leading-loose md:text-2xl md:leading-loose">
-            <Phrases text={b.closing} />
+      {/* 4. 少し濃い地に、正方形の写真と文の記事（アマンの並び：宿泊プラン → ダイニング → ウェルネス） */}
+      <section className="tone-2 px-4 py-24 md:px-10 md:py-32">
+        <div className="mx-auto grid max-w-6xl gap-20 md:grid-cols-3 md:gap-10">
+          {[
+            { key: 'plans', label: w(lang, 'plansB'), title: b.articles?.plans?.title ?? t.pages.plans.title, text: b.articles?.plans?.text ?? w(lang, 'plansText'), img: P.room2 ?? P.hero, href: to(lang, 'reserve') },
+            ...features.map((p) => ({ key: p, label: featureLabel[p], title: b.articles?.[p]?.title ?? featureTitle(p), text: b.articles?.[p]?.text ?? t.home.cards[p] ?? t.pages[p].lead, img: featurePhoto[p] ?? pagePhotos[p] ?? P.hero, href: to(lang, p) })),
+          ].map((f) => (
+            <article key={f.key}>
+              <Photo src={f.img} className="aspect-square" />
+              <Reveal className="px-3 pt-8 text-center md:px-0">
+                <Small>{f.label}</Small>
+                <h2 className="mt-3 font-serif text-xl tracking-[0.12em] md:text-[22px]">
+                  <Lines text={f.title} />
+                </h2>
+                <p className="mt-5 text-sm leading-[2.1] text-foreground/80">
+                  <Lines text={f.text} />
+                </p>
+                <UnderLink to={f.href} className="mt-7">
+                  {w(lang, 'moreB')}
+                </UnderLink>
+              </Reveal>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 見出しのない、幅いっぱいの写真（アマンの夜景の写真の位置） */}
+      <Photo src={P.exterior} className="aspect-[4/3] w-full md:aspect-[21/9]" />
+
+      {/* 5. さらに濃い地の、幅の広い記事（周辺での過ごし方） */}
+      {wide && (
+        <section className="tone-3 px-4 py-24 md:px-10 md:py-32">
+          <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[3fr_2fr] md:items-center md:gap-16">
+            <Photo src={pagePhotos[wide] ?? P.spot2} className="aspect-[16/10]" />
+            <Reveal className="px-3 text-center md:px-0 md:text-left">
+              <h2 className="font-serif text-[22px] tracking-[0.14em] md:text-3xl">
+                <Lines text={b.articles?.[wide]?.title ?? navName(lang, 'b', wide)} />
+              </h2>
+              <Small className="mt-3">{w(lang, 'experience')}</Small>
+              <p className="mt-6 text-sm leading-[2.1] text-foreground/80">
+                {/* スマホは中央そろえなので文ごとにまとめ、パソコンは左そろえなので続けて流す */}
+                <span className="md:hidden">
+                  <Lines text={b.articles?.[wide]?.text ?? t.home.cards[wide] ?? t.pages[wide].lead} />
+                </span>
+                <span className="hidden md:inline">
+                  <Phrases text={b.articles?.[wide]?.text ?? t.home.cards[wide] ?? t.pages[wide].lead} />
+                </span>
+              </p>
+              <span aria-hidden="true" className="mx-auto mt-8 block h-px w-full bg-foreground/20 md:mx-0" />
+              <UnderLink to={to(lang, wide)} className="mt-8">
+                {w(lang, 'moreB')}
+              </UnderLink>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* 6. アクセス：中央に見出し、行き方の項目と内容、地図、住所、マップへ */}
+      <section className="px-6 py-24 text-center md:py-32">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-serif text-[22px] tracking-[0.12em] md:text-3xl">
+            <Lines text={lang === 'ja' ? `${t.innName}${w(lang, 'accessTo')}` : `${w(lang, 'accessTo')}${t.innName}`} />
+          </h2>
+          <dl className="mt-10 space-y-6 text-sm">
+            {t.home.location.rows.map((row) => (
+              <div key={row.label}>
+                <dt className="text-xs tracking-[0.14em] text-muted-foreground">
+                  <Phrases text={row.label} />
+                </dt>
+                <dd className="mt-1.5 tracking-[0.08em]">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <iframe
+            title={t.access.map}
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(t.access.mapQuery)}&z=14&output=embed`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="mt-12 aspect-[4/3] w-full border md:aspect-[16/9]"
+          />
+          <p className="mt-6 text-sm leading-relaxed">
+            <Icon name="mapPin" className="mr-1 inline size-4 -translate-y-px" />
+            <Address text={t.access.address} />
           </p>
-          <p className="mt-10">
-            <CheckB lang={lang} />
-          </p>
-        </Reveal>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.access.mapQuery)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-7 inline-block border-b border-foreground/70 pb-1 text-[13px] tracking-[0.16em]"
+          >
+            {w(lang, 'mapLink')}
+          </a>
+        </div>
+      </section>
+
+      {/* 7. 締め：写真 → 見出し → 文 → ご予約はこちら */}
+      <section className="px-4 pb-24 md:px-10 md:pb-32">
+        <div className="mx-auto max-w-6xl">
+          <Photo src={P.bath2 ?? P.spot1} className="aspect-[4/3] md:aspect-[21/9]" />
+          <Reveal className="mx-auto max-w-xl px-3 pt-12 text-center">
+            <h2 className="font-serif text-[22px] leading-relaxed tracking-[0.16em] md:text-3xl">
+              <Lines text={b.closingTitle ?? b.hero} />
+            </h2>
+            {(b.closingBody ?? [b.closing]).map((x) => (
+              <p key={x} className="mt-6 text-sm leading-[2.2] text-foreground/80">
+                <Lines text={x} />
+              </p>
+            ))}
+            <UnderLink to={to(lang, 'reserve')} className="mt-9">
+              {w(lang, 'bookHereB')}
+            </UnderLink>
+          </Reveal>
+        </div>
       </section>
     </FrameB>
   )
@@ -312,10 +404,10 @@ export function HomeB({ lang }: { lang: LangCode }) {
 
 /* ================= 各ページ ================= */
 
-function PageShell({ lang, page, children }: { lang: LangCode; page: SitePage; children: ReactNode }) {
+function PageShell({ lang, page, image, children }: { lang: LangCode; page: SitePage; image?: string; children: ReactNode }) {
   return (
     <FrameB lang={lang} page={page} title={navName(lang, 'b', page)}>
-      <TitleB lang={lang} page={page} image={pagePhotos[page]} />
+      <TitleB lang={lang} page={page} image={image ?? pagePhotos[page]} />
       <div className="mx-auto max-w-6xl space-y-20 px-5 py-16 md:space-y-28 md:py-24">{children}</div>
     </FrameB>
   )
@@ -329,7 +421,7 @@ export function RoomsB({ lang }: { lang: LangCode }) {
       {t.rooms.items.map((r, i) => (
         <FeatureB key={r.name} img={roomPhotos[i]} flip={i % 2 === 1}>
           <LabelB label={w(lang, 'room')}>{r.name}</LabelB>
-          <p className="mt-5 text-sm leading-loose text-muted-foreground">
+          <p className="mt-6 text-sm leading-[2.1] text-muted-foreground">
             <Phrases text={r.text} />
           </p>
           <div className="mt-6">
@@ -351,11 +443,13 @@ export function RoomsB({ lang }: { lang: LangCode }) {
       ))}
       {t.rooms.amenities.items.length > 0 && (
         <section className="mx-auto max-w-3xl text-center">
-          <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">{t.rooms.amenities.heading}</h2>
+          <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">
+          <Lines text={t.rooms.amenities.heading} />
+        </h2>
           <ul className="mt-8 space-y-2 text-sm leading-relaxed text-muted-foreground">
             {t.rooms.amenities.items.map((x) => (
               <li key={x}>
-                <Phrases text={x} />
+                <Lines text={x} />
               </li>
             ))}
           </ul>
@@ -367,24 +461,33 @@ export function RoomsB({ lang }: { lang: LangCode }) {
 
 export function CuisineB({ lang }: { lang: LangCode }) {
   const c = contents[lang].cuisine
-  const photos = [P.meal1, P.food]
+  // food は土地の魅力の写真（お料理ではない宿がある）ため、お食事には meal1・meal2 を使う
+  // ページの上の写真と同じ写真は、下で続けて使わない
+  const photos = [P.meal1, P.meal2].filter((x) => x !== pagePhotos.cuisine)
   return (
     <PageShell lang={lang} page="cuisine">
       {c.meals.map((m, i) => (
         <FeatureB key={m.name} img={photos[i]} flip={i % 2 === 1}>
           <LabelB label={m.style || contents[lang].nav.cuisine}>{m.name}</LabelB>
-          <p className="mt-5 text-sm leading-loose text-muted-foreground">
+          <p className="mt-6 text-sm leading-[2.1] text-muted-foreground">
             <Phrases text={m.text} />
           </p>
-          {m.time && <p className="mt-4 text-sm">{m.time}</p>}
+          {m.time && (
+            <p className="mt-4 text-sm">
+              <span className="mr-3 text-xs tracking-[0.14em] text-primary">{lang === 'ja' ? '時間' : 'Time'}</span>
+              {m.time}
+            </p>
+          )}
         </FeatureB>
       ))}
       <section className="mx-auto max-w-3xl text-center">
-        <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">{c.menu.heading}</h2>
+        <h2 className="font-serif text-xl tracking-[0.1em] md:text-2xl">
+          <Lines text={c.menu.heading} />
+        </h2>
         <ul className="mt-8 space-y-2 text-sm leading-relaxed text-muted-foreground">
           {c.menu.items.map((x) => (
             <li key={x}>
-              <Phrases text={x} />
+              <Lines text={x} />
             </li>
           ))}
         </ul>
@@ -399,20 +502,29 @@ export function CuisineB({ lang }: { lang: LangCode }) {
 export function OnsenB({ lang }: { lang: LangCode }) {
   const o = contents[lang].onsen
   if (!o) return null
-  const photos = [P.bath1, P.bath2]
+  const photos = [P.bath1, P.bath2].filter((x): x is string => Boolean(x))
+  // ページの上の写真は、お風呂ごとの写真で使わない写真（余りがなければ外観）。同じ写真が上と下で続かないように
+  const top = photos.length > o.baths.length ? photos[photos.length - 1] : P.exterior
   return (
-    <PageShell lang={lang} page="onsen">
+    <PageShell lang={lang} page="onsen" image={top}>
       {o.baths.map((b, i) => (
         <FeatureB key={b.name} img={photos[i]} flip={i % 2 === 1}>
           <LabelB label={contents[lang].nav.onsen}>{b.name}</LabelB>
-          <p className="mt-5 text-sm leading-loose text-muted-foreground">
+          <p className="mt-6 text-sm leading-[2.1] text-muted-foreground">
             <Phrases text={b.text} />
           </p>
-          {b.hours && <p className="mt-4 text-sm">{b.hours}</p>}
+          {b.hours && (
+            <p className="mt-4 text-sm">
+              <span className="mr-3 text-xs tracking-[0.14em] text-primary">{lang === 'ja' ? '入浴時間' : 'Hours'}</span>
+              {b.hours}
+            </p>
+          )}
         </FeatureB>
       ))}
       <section className="mx-auto max-w-3xl">
-        <h2 className="text-center font-serif text-xl tracking-[0.1em] md:text-2xl">{o.spring.heading}</h2>
+        <h2 className="text-center font-serif text-xl tracking-[0.1em] md:text-2xl">
+          <Lines text={o.spring.heading} />
+        </h2>
         <div className="mt-8">
           <KeyTable rows={o.spring.items} />
         </div>
@@ -424,15 +536,16 @@ export function OnsenB({ lang }: { lang: LangCode }) {
 /** 過ごし方：館内で → 周辺で */
 export function SightseeingB({ lang }: { lang: LangCode }) {
   const t = contents[lang]
-  const facilityPhotos = [P.lounge, P.meal2]
+  // 館内の写真は、名前と文の言葉から選ぶ（湯→温泉、食→料理、ラウンジ→館内）
+  const facilityPhotos = pointPhotos(t.facilities.items.slice(0, 2).map((x) => ({ title: x.name, body: x.text })))
   const spotPhotos = [P.spot1, P.spot2]
   return (
     <PageShell lang={lang} page="sightseeing">
       {t.facilities.items.slice(0, 2).map((f, i) => (
         <FeatureB key={f.name} img={facilityPhotos[i]} flip={i % 2 === 1}>
           <LabelB label={w(lang, 'facilitiesHead')}>{f.name}</LabelB>
-          <p className="mt-5 text-sm leading-loose text-muted-foreground">
-            <Phrases text={f.text} />
+          <p className="mt-6 text-sm leading-[2.1] text-muted-foreground">
+            <Lines text={f.text} />
           </p>
         </FeatureB>
       ))}
@@ -442,7 +555,7 @@ export function SightseeingB({ lang }: { lang: LangCode }) {
         .map((s, i) => (
           <FeatureB key={s.name} img={spotPhotos[i]} flip={i % 2 === 0}>
             <LabelB label={[w(lang, 'spotsHead'), s.distance].filter(Boolean).join('・')}>{s.name}</LabelB>
-            <p className="mt-5 text-sm leading-loose text-muted-foreground">
+            <p className="mt-6 text-sm leading-[2.1] text-muted-foreground">
               <Phrases text={s.text} />
             </p>
           </FeatureB>
@@ -459,13 +572,14 @@ export function SightseeingB({ lang }: { lang: LangCode }) {
 
 export function StoryB({ lang }: { lang: LangCode }) {
   const t = contents[lang]
-  const photos = [P.exterior, P.welcome, P.food, P.spot1, P.spot2]
+  // 章の写真は見出しと文の言葉から選ぶ（湯→温泉、食→料理、ふもと→景色）
+  const photos = pointPhotos(t.story.chapters.map((c) => ({ title: c.title, body: c.body.join('') })))
   return (
     <PageShell lang={lang} page="story">
       {t.story.chapters.map((c, i) => (
         <FeatureB key={c.title} img={photos[i]} flip={i % 2 === 1}>
           <h2 className="font-serif text-xl leading-relaxed font-medium md:text-2xl">
-            <Phrases text={c.title} />
+            <Lines text={c.title} />
           </h2>
           {c.body.map((b) => (
             <p key={b} className="mt-5 text-sm leading-loose text-muted-foreground">
@@ -497,7 +611,9 @@ export function AccessB({ lang }: { lang: LangCode }) {
         </div>
       </section>
       <section className="mx-auto max-w-3xl">
-        <h2 className="text-center font-serif text-xl tracking-[0.1em] md:text-2xl">{t.guide.info.heading}</h2>
+        <h2 className="text-center font-serif text-xl tracking-[0.1em] md:text-2xl">
+          <Lines text={t.guide.info.heading} />
+        </h2>
         <div className="mt-8">
           <KeyTable rows={t.guide.info.items} />
         </div>
