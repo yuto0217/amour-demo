@@ -14,8 +14,8 @@
   --color-card: oklch(0.99 0.004 150);
   --color-primary: oklch(0.42 0.07 150);
   --color-primary-foreground: oklch(0.98 0.006 85);
-  /* ボタンを指したときなどの、ごく薄い色（セクションの背景には使わない） */
-  --color-secondary: oklch(0.95 0.02 150);
+  /* ボタンを指したとき・日々の便りの帯・見どころの一覧の、ごく薄い色。色みの強い薄い色は浮くため、生成り（紙の色）にする */
+  --color-secondary: oklch(0.965 0.008 85);
   --color-muted-foreground: oklch(0.46 0.02 150);
   /* 差し色（柿色）。予約ボタンと、ごく小さな強調だけに使う。白い文字とのコントラスト比 4.5:1 以上 */
   --color-accent: oklch(0.53 0.13 55);
@@ -258,7 +258,7 @@
   --color-secondary: oklch(0.945 0.012 80);
   --color-border: oklch(0.86 0.014 80);
   --color-foreground: oklch(0.3 0.012 70);
-  --color-muted-foreground: oklch(0.47 0.012 70);
+  --color-muted-foreground: oklch(0.41 0.012 70);
   background: var(--color-background);
   color: var(--color-foreground);
 }

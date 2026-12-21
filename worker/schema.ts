@@ -48,6 +48,11 @@ const statements = [
       'お食事なしのプランです。大人1名の料金です（税・サービス料込み）。休前日・少人数でのご利用・年末年始は料金が変わります。チェックインは17:00〜22:30です。',
       'No meals. Price per adult (tax and service charge included). Prices differ on nights before holidays, for small groups and over the New Year. Check-in 17:00–22:30.', 30)`,
 
+  // 2026年12月21日（3役のレビュー）：料金の決まりはページの下の注に1回だけ書き、説明は中身とチェックインの時間だけにした。宿の方が書き換えていない説明だけを直す
+  `UPDATE plans SET desc_ja = '高原野菜を使った洋食のフルコースの夕食と、手作りの焼きたてパンの朝食が付きます。チェックインは、15:00〜18:00です。', desc_en = 'Includes a Western-style full-course dinner with highland vegetables and a breakfast of homemade fresh-baked bread. Check-in 15:00–18:00.' WHERE id = 'dinner' AND desc_ja = '高原野菜を使った洋食のフルコースの夕食と、手作りの焼きたてパンの朝食が付きます。大人1名の料金です（税・サービス料込み）。休前日・少人数でのご利用・年末年始は料金が変わります。チェックインは15:00〜18:00です。'`,
+  `UPDATE plans SET desc_ja = '手作りの焼きたてパンの朝食が付きます。チェックインは、17:00〜22:30です。', desc_en = 'Includes a breakfast of homemade fresh-baked bread. Check-in 17:00–22:30.' WHERE id = 'breakfast' AND desc_ja = '手作りの焼きたてパンの朝食が付きます。大人1名の料金です（税・サービス料込み）。休前日・少人数でのご利用・年末年始は料金が変わります。チェックインは17:00〜22:30です。'`,
+  `UPDATE plans SET desc_ja = 'お食事なしのプランです。チェックインは、17:00〜22:30です。', desc_en = 'No meals. Check-in 17:00–22:30.' WHERE id = 'roomonly' AND desc_ja = 'お食事なしのプランです。大人1名の料金です（税・サービス料込み）。休前日・少人数でのご利用・年末年始は料金が変わります。チェックインは17:00〜22:30です。'`,
+
   // お知らせ（写真は下の images テーブルに保存し、image_key にそのキーを入れる）
   `CREATE TABLE IF NOT EXISTS news (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

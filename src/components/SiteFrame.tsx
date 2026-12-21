@@ -62,7 +62,7 @@ export function SiteFrame({
       </a>
 
       {/* 見本サイトであることの表示（すべての言語・すべてのページで必ず出す） */}
-      <p className="bg-ink px-5 py-2 text-center text-[11px] leading-relaxed text-ink-foreground/90 md:text-xs">
+      <p className="bg-ink px-5 py-2 text-center text-xs leading-relaxed text-ink-foreground/90">
         <Phrases text={t.demo.notice} />
       </p>
 
@@ -123,7 +123,7 @@ export function SiteFrame({
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1fr_2fr]">
           <div>
             <p className="font-serif text-xl tracking-[0.15em]"><InnName name={t.innName} /></p>
-            <p className="mt-3 text-xs leading-relaxed text-ink-foreground/70">
+            <p className="mt-3 text-sm leading-relaxed text-ink-foreground/70">
               <Address text={t.access.address} />
             </p>
             <p className="mt-1 text-xs text-ink-foreground/70">
@@ -156,7 +156,7 @@ export function SiteFrame({
           <a
             href={`tel:${t.reserve.phone}`}
             aria-label={t.ui.call}
-            className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 border border-foreground/15 bg-background text-[10px] tracking-[0.05em] text-foreground/80 active:bg-secondary"
+            className="flex h-12 w-14 flex-col items-center justify-center gap-0.5 border border-foreground/15 bg-background text-xs tracking-[0.05em] text-foreground/80 active:bg-secondary"
           >
             <Icon name="phone" className="size-[18px]" />
             {lang === 'ja' ? '電話' : 'Call'}
@@ -181,7 +181,7 @@ function JournalBand({ lang }: { lang: LangCode }) {
     <section className="border-t bg-secondary py-14 md:py-20">
       <div className="mx-auto max-w-5xl px-5">
         <HeadC title={t.nav.news} />
-        <p className="mt-4 text-sm leading-loose text-muted-foreground">
+        <p className="mt-4 text-base leading-loose text-muted-foreground">
           <Phrases text={t.news.lead} />
         </p>
         <div className="mt-8">
@@ -272,7 +272,7 @@ export function PageTitle({
         <div className="mx-auto max-w-5xl px-5">
           <p className="text-xs text-muted-foreground">
             <Link to={pagePath(lang)} className="hover:text-primary">
-              TOP
+              {t.nav.home}
             </Link>
             <span className="mx-2">/</span>
             {title}
@@ -282,7 +282,7 @@ export function PageTitle({
             <Lines text={title} />
           </h1>
           {lead && (
-            <p className="mt-6 max-w-3xl text-sm leading-loose text-muted-foreground md:text-base">
+            <p className="mt-6 max-w-3xl text-base leading-loose text-muted-foreground">
               <Phrases text={lead} />
             </p>
           )}

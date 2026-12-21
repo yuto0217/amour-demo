@@ -46,7 +46,7 @@ export function Photo({ src, className = '', imgClassName = '', children }: { sr
   )
 }
 
-/** セクションの見出し（上に小さな英字、下に明朝体の見出し） */
+/** セクションの見出し（明朝体の見出し。kicker を渡すと上に小さな英字を出す。日本語のページでは英字を出さない決まりなので、ふつうは渡さない） */
 export function Heading({
   kicker,
   title,
@@ -55,7 +55,8 @@ export function Heading({
   tone = 'light',
   as: Tag = 'h2',
 }: {
-  kicker: string
+  /** 英字の添え字。日本語のページには英語のラベルを出さないため、ふつうは渡さない */
+  kicker?: string
   title: string
   lead?: string
   align?: 'center' | 'left'
@@ -66,14 +67,14 @@ export function Heading({
   const center = align === 'center'
   return (
     <div className={`${center ? 'text-center' : ''} ${tone === 'dark' ? 'on-dark' : ''}`}>
-      <p className="kicker">{kicker}</p>
-      <Tag className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">
+      {kicker && <p className="kicker">{kicker}</p>}
+      <Tag className={`${kicker ? 'mt-3' : ''} font-serif text-2xl leading-relaxed font-medium md:text-3xl`}>
         <Phrases text={title} />
       </Tag>
       <span aria-hidden="true" className={`heading-rule mt-5 block h-px w-12 bg-current ${center ? 'mx-auto' : ''}`} />
       {lead && (
         <p
-          className={`mt-6 max-w-2xl text-sm leading-loose md:text-base ${center ? 'mx-auto' : ''} ${
+          className={`mt-6 max-w-2xl text-base leading-loose ${center ? 'mx-auto' : ''} ${
             tone === 'dark' ? 'text-ink-foreground/80' : 'text-muted-foreground'
           }`}
         >
